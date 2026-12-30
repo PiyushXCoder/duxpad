@@ -16,6 +16,7 @@
 #include <QSaveFile>
 #include <QTextDocumentFragment>
 #include <QUrl>
+#include <QtMath>
 
 using namespace dux;
 
@@ -186,6 +187,7 @@ void DocumentController::load(const QString &text, bool plain)
                 m_front = m.captured(0);
                 t.remove(0, m_front.size());
             }
+            imagePixels() = qCeil(960 * qGuiApp->devicePixelRatio()); // the expanded panel, on the sharpest screen
             imageFolder() = m_folder;
             dux::insertBlocks(c, fromMarkdown(t), true);
         }

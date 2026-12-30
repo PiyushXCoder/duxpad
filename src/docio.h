@@ -27,6 +27,7 @@ enum Prop {
 int newCodeId();
 // Folder that relative image addresses are looked up in; set before inserting anything.
 QString &imageFolder();
+int &imagePixels(); // widest an image can be on screen, in real pixels
 QString imagePath(const QString &src); // "" unless it is a file on this machine
 bool isCode(const QTextBlock &b);
 bool isDivider(const QTextBlock &b);

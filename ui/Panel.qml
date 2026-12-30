@@ -82,7 +82,9 @@ FocusScope {
             commit();
             closeCards();
             store.flush();
+            trimTimer.restart();
         } else {
+            trimTimer.stop();
             if (stale)
                 show();
             Qt.callLater(focusEditor);
@@ -112,6 +114,11 @@ FocusScope {
         function onRevealed() {
             panel.focusEditor();
         }
+    }
+    Timer {
+        id: trimTimer // once the slide-out is over
+        interval: 3000
+        onTriggered: panel.store.files.giveBackMemory()
     }
     Timer {
         id: longestWait // nonstop typing must not put off saving forever

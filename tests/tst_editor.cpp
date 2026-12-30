@@ -1,3 +1,5 @@
+#include <QtMath>
+#include <QTextBlock>
 #include <sys/stat.h>
 // Drives the real editor component with real key presses, then hammers it with random edits.
 #include "../src/docio.h"
@@ -165,6 +167,22 @@ private slots:
         auto *m = new QMimeData; m->setHtml(QStringLiteral("<style>@import url(file://%1);</style><img src=\"file://%1\"><p>safe</p>").arg(pipe)); QGuiApplication::clipboard()->setMimeData(m);
         key(Qt::Key_V, Qt::ControlModifier); QVERIFY(save().contains("safe"));
         load(""); m = new QMimeData; m->setText(QString(200000, u'x')); QGuiApplication::clipboard()->setMimeData(m); key(Qt::Key_V, Qt::ControlModifier); QCOMPARE(save().trimmed(), QString());
+    }
+    void bigImagesAreShrunk() // in memory only: same size on screen, same note, same file
+    {
+        QTemporaryDir d; QImage big(4000, 3000, QImage::Format_RGB32); big.fill(Qt::red);
+        for (int y = 0; y < 3000; y++) for (int x = 2000; x < 4000; x++) big.setPixel(x, y, 0xff0000ff);
+        const QString path = d.path() + "/big one (1).png"; QVERIFY(big.save(path)); big.scaled(400, 300).save(d.path() + "/small.png");
+        const QVariant folder = edit->property("folder"); edit->setProperty("folder", d.path());
+        const QString note = "![](<big one (1).png>)\n\n![](small.png)\n"; load(note); const QString saved = save(); const QImage shot = view->grabWindow(); load(saved); QCOMPARE(save(), saved);
+        auto *doc = edit->property("textDocument").value<QQuickTextDocument *>()->textDocument(); int seen = 0;
+        for (QTextBlock b = doc->begin(); b.isValid(); b = b.next()) for (auto it = b.begin(); !it.atEnd(); ++it) if (it.fragment().charFormat().isImageFormat()) {
+            const QImage i = doc->resource(QTextDocument::ImageResource, doc->baseUrl().resolved(QUrl(it.fragment().charFormat().toImageFormat().name()))).value<QImage>();
+            if (seen++ == 0) { QCOMPARE(i.width(), qCeil(960 * qGuiApp->devicePixelRatio())); QCOMPARE(qRound(i.width() / i.devicePixelRatio()), 4000); QCOMPARE(qRound(i.height() / i.devicePixelRatio()), 3000); } }
+        QCOMPARE(seen, 2);
+        int red = 0, blue = 0; for (int x = 0; x < shot.width(); x++) { const QRgb p = shot.pixel(x, 40); red += qRed(p) > 200 && qBlue(p) < 60; blue += qBlue(p) > 200 && qRed(p) < 60; }
+        QVERIFY2(red > 100 && qAbs(red - blue) <= 2, qPrintable(QString("%1 %2").arg(red).arg(blue))); // all of it is drawn
+        edit->setProperty("folder", folder); load("");
     }
     void checkboxClick() // on the drawn box, not on the text
     {

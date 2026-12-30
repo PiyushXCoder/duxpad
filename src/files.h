@@ -16,6 +16,7 @@ public:
     Q_INVOKABLE bool exists(const QString &path) const;
     Q_INVOKABLE double size(const QString &path) const;
     Q_INVOKABLE bool mkpath(const QString &path) const;
+    Q_INVOKABLE void giveBackMemory() const; // returns freed memory to the system
     Q_INVOKABLE void makePrivate(const QString &folder) const; // only this user may enter
     Q_INVOKABLE QString trouble(const QString &text, bool plain) const; // see safety.h
     Q_INVOKABLE QString canonical(const QString &path) const; // absolute, links resolved; "" if missing

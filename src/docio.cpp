@@ -1,6 +1,8 @@
 #include "docio.h"
 #include "safety.h"
 #include <QUrl>
+#include <QImageReader>
+#include <QImage>
 #include <QHash>
 #include <QTextFrame>
 #include <QTextList>
@@ -123,6 +125,37 @@ static QTextImageFormat imageFormat(const Span &s)
     return f;
 }
 
+int &imagePixels()
+{
+    static int width = 1920;
+    return width;
+}
+
+// Qt keeps images decoded at full size, about 46 MB for a phone photo. Hand it one no larger than the
+// panel can show; the pixel ratio makes it still count as its real size.
+static void shrinkImage(QTextDocument *doc, const QString &src)
+{
+    const QUrl url = doc->baseUrl().resolved(QUrl(src));
+    QImageReader r(imagePath(src));
+    const QSize real = r.size();
+    if (real.width() <= imagePixels() || r.supportsAnimation())
+        return;
+    r.setScaledSize(QSize(imagePixels(), qMax(1, qRound(double(real.height()) * imagePixels() / real.width()))));
+    QImage image = r.read();
+    if (image.isNull())
+        return;
+    image.setDevicePixelRatio(double(image.width()) / real.width());
+    doc->addResource(QTextDocument::ImageResource, url, image);
+}
+
+static void insertImage(QTextCursor &c, const Span &s)
+{
+    const QTextImageFormat f = imageFormat(s);
+    if (!f.hasProperty(P_Src))
+        shrinkImage(c.document(), s.src);
+    c.insertImage(f);
+}
+
 Span spanOf(const QString &text, const QTextCharFormat &f)
 {
     Span s;
@@ -168,7 +201,7 @@ void insertSpans(QTextCursor &c, const Spans &spans)
 {
     for (const Span &s : spans) {
         if (s.image)
-            c.insertImage(imageFormat(s));
+            insertImage(c, s);
         else
             c.insertText(s.text, charFormat(s));
     }

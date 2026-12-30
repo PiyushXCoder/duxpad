@@ -3,6 +3,9 @@
 #include "safety.h"
 #include <QUrl>
 #include <QDir>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
@@ -75,6 +78,12 @@ bool Files::write(const QString &path, const QString &text)
 bool Files::exists(const QString &path) const { return QFile::exists(path); }
 double Files::size(const QString &path) const { return QFileInfo::exists(path) ? double(QFileInfo(path).size()) : -1; }
 bool Files::mkpath(const QString &path) const { return QDir().mkpath(path); }
+void Files::giveBackMemory() const
+{
+#ifdef __GLIBC__
+    malloc_trim(0);
+#endif
+}
 void Files::makePrivate(const QString &folder) const { QFile::setPermissions(folder, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner); }
 QString Files::trouble(const QString &text, bool plain) const { return dux::trouble(text, plain); }
 QString Files::canonical(const QString &path) const { return QFileInfo(path).canonicalFilePath(); }
