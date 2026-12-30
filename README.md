@@ -40,7 +40,7 @@ Then:
 
 To update, run `git pull` and `./install.sh` again. If it says the native part changed, run `dms restart`; otherwise `dms ipc call plugins reload duxpad` is enough.
 
-Use one method or the other. Before switching to the AUR package, run `./install.sh uninstall`; your notes are kept.
+Use one method or the other. To switch to the AUR package, run `./install.sh uninstall`, install the package, then run `dms restart`. Your notes are kept.
 
 ### Turn it on
 
