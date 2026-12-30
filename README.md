@@ -54,6 +54,8 @@ In your niri config, point the notepad bind at Duxpad:
 
     Mod+Shift+N { spawn "dms" "ipc" "call" "duxpad" "toggle"; }
 
+On other compositors, bind a key to `dms ipc call duxpad toggle`.
+
 To go back to the built-in notepad, change `duxpad` to `notepad`. It is still installed.
 
 ## Uninstall

@@ -28,7 +28,7 @@ Paste, drag, pick, resize, asset storage.
 
 ## 6. Switch over
 `/` menu, find, settings page, import, README, install script.
-**Done when** the existing tabs are copied in and checked against the originals; then, with your OK, `Mod+Shift+N` in `~/.config/niri/dms/binds.kdl` is pointed at Duxpad.
+**Done when** the existing tabs are copied in and checked against the originals; then `Mod+Shift+N` in the niri config is pointed at Duxpad.
 
 ## Tests
 - **C++ (Qt Test):** round trips, table and list edits

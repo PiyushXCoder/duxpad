@@ -48,22 +48,22 @@ Card {
 
     visible: link !== null
     width: Math.min(parent.width, 340)
-    height: body.height + 16
+    height: body.height + Theme.spacingS * 2
 
     HoverHandler { id: hover }
 
     Column {
         id: body
-        x: 8
-        y: 8
-        width: parent.width - 16
+        x: Theme.spacingS
+        y: Theme.spacingS
+        width: parent.width - 2 * x
         spacing: Theme.spacingS
 
         Row {
             visible: !card.editing
             width: parent.width
             StyledText {
-                width: parent.width - 28 * 3
+                width: parent.width - openButton.width * 3
                 anchors.verticalCenter: parent.verticalCenter
                 text: card.link?.href ?? ""
                 textFormat: Text.PlainText
@@ -73,7 +73,7 @@ Card {
                 maximumLineCount: 1
                 wrapMode: Text.NoWrap
             }
-            ToolButton { iconName: "open_in_new"; tooltipText: "Open (Ctrl+click)"; onClicked: { card.openRequested(card.link.href); card.hide(); } }
+            ToolButton { id: openButton; iconName: "open_in_new"; tooltipText: "Open (Ctrl+click)"; onClicked: { card.openRequested(card.link.href); card.hide(); } }
             ToolButton { iconName: "edit"; tooltipText: "Edit"; onClicked: card.edit(card.spot, card.link) }
             ToolButton { iconName: "link_off"; tooltipText: "Remove link"; onClicked: { const at = card.link.start + 1; card.hide(); card.removed(at); } }
         }
@@ -99,8 +99,8 @@ Card {
             visible: card.editing
             anchors.right: parent.right
             spacing: Theme.spacingS
-            DButton { text: "Cancel"; variant: "text"; buttonHeight: 32; onClicked: card.hide() }
-            DButton { text: "Save"; buttonHeight: 32; enabled: hrefField.text.trim() !== ""; onClicked: card.apply() }
+            DButton { text: "Cancel"; variant: "text"; buttonHeight: Theme.buttonHeightXS; onClicked: card.hide() }
+            DButton { text: "Save"; buttonHeight: Theme.buttonHeightXS; enabled: hrefField.text.trim() !== ""; onClicked: card.apply() }
         }
         Item {
             id: keys

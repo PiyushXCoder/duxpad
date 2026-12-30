@@ -127,10 +127,10 @@ Row {
                     id: closeButton
                     visible: !tab.renaming
                     anchors.right: parent.right
-                    anchors.rightMargin: 2
+                    anchors.rightMargin: Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
-                    buttonSize: 22
-                    iconSize: 14
+                    buttonSize: Theme.iconSize
+                    iconSize: Theme.iconSizeSmall
                     circular: true
                     iconName: "close"
                     onClicked: tabs.closed(tab.index)

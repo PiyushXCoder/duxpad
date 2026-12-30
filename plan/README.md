@@ -43,7 +43,7 @@ Does not work out of the box, so the plan covers it:
 
 Later tested in a private niri session with the DMS runtime: panel and keyboard focus, image paste from the Wayland clipboard, drag and drop, and typing in a 5,000-line note. All work. Two Qt faults needed a workaround in `src/controller.cpp`: a crash after some undos, and slow painting of long rich text.
 
-## Defaults chosen (say if you want otherwise)
+## Defaults
 
 1. Notes live in `~/.local/share/duxpad/`.
 2. Existing notepad tabs are **copied** in; the originals are left alone.

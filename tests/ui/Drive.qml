@@ -50,7 +50,7 @@ TestCase {
         }
         fresh("one two"); select("two"); press("Text color");
         const sw = all_(panel, c => c.modelData === "#30a46c")[0]; ok(!!sw, "swatches show"); shot("colors"); click(sw); eq(md(), 'one <span style="color:#30a46c">two</span>', "colour");
-        select("two"); press("Text color"); click(all_(panel, c => c.modelData === "" && c.radius === 12)[0]); eq(md(), "one two", "colour cleared");
+        select("two"); press("Text color"); click(all_(panel, c => c.modelData === "" && c.border !== undefined)[0]); eq(md(), "one two", "colour cleared");
         fresh("top"); ed.cursorPosition = 3; press("Divider"); ok(/^top\n\n(\*\*\*|---)/.test(md()), "divider " + md());
     }
     function go_checkbox() {
@@ -58,6 +58,8 @@ TestCase {
         t.mouseClick(ed, r.x + 5, r.y + r.height / 2); eq(md(), "- [ ] hello", "text click");
     }
     function go_slash() {
+        fresh(); type("/"); key(Qt.Key_Up); t.wait(300); shot("slash-end");
+        const last = all_(panel, c => c.modelData?.action === "divider")[0], box = last?.ListView.view; ok(!!last && last.mapToItem(box, 0, last.height).y <= box.height + 1, "the last row is in view"); key(Qt.Key_Escape);
         const cases = [["h1", "# x"], ["heading 2", "## x"], ["h3", "### x"], ["todo", "- [ ] x"], ["bul", "- x"], ["num", "1. x"], ["quote", "> x"], ["snip", "```\nx\n```"], ["text", "x"]];
         for (const [q, want] of cases) { fresh(); type("/" + q); key(Qt.Key_Return); type("x"); eq(md(), want, "/" + q); }
         fresh(); type("/table"); key(Qt.Key_Return); type("x"); ok(md().startsWith("| x"), "/table " + md());
