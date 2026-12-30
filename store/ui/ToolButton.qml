@@ -6,8 +6,8 @@ import qs.DCommon.Widgets
 DActionButton {
     property bool on: false
     focusPolicy: Qt.NoFocus
-    buttonSize: 28
-    iconSize: 18
+    buttonSize: Theme.buttonHeightXXS
+    iconSize: Theme.iconSizeMedium
     circular: false
     iconColor: !enabled ? Theme.withAlpha(Theme.surfaceText, 0.35) : on ? Theme.onSelectedContainer : Theme.surfaceText
     backgroundColor: on ? Theme.selectedContainer : "transparent"

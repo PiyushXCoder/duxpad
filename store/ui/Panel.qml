@@ -502,25 +502,25 @@ FocusScope {
                     return;
                 event.accepted = true;
             }
-            width: swatches.width + 16
-            height: swatches.height + 16
+            width: swatches.width + Theme.spacingS * 2
+            height: swatches.height + Theme.spacingS * 2
             Row {
                 id: swatches
-                x: 8
-                y: 8
-                spacing: 6
+                x: Theme.spacingS
+                y: Theme.spacingS
+                spacing: Theme.spacingXS
                 Repeater {
                     model: colors.values
                     delegate: Rectangle {
                         required property string modelData
                         required property int index
-                        width: 24
-                        height: 24
-                        radius: 12
+                        width: Theme.iconSize
+                        height: width
+                        radius: Theme.cornerRadiusFull
                         color: modelData || "transparent"
                         border.width: index === colors.index ? 2 : modelData ? 0 : 1
                         border.color: index === colors.index ? Theme.surfaceText : Theme.outline
-                        DIcon { visible: !modelData; anchors.centerIn: parent; name: "format_color_reset"; size: 16; color: Theme.surfaceText }
+                        DIcon { visible: !modelData; anchors.centerIn: parent; name: "format_color_reset"; size: Theme.iconSizeSmall; color: Theme.surfaceText }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
@@ -536,14 +536,14 @@ FocusScope {
             property int rows: 0
             property int columns: 0
             visible: false
-            width: grid.width + 16
-            height: grid.height + label.height + 20
+            width: grid.width + Theme.spacingS * 2
+            height: grid.height + label.height + Theme.spacingS * 3
             Grid {
                 id: grid
-                x: 8
-                y: 8
+                x: Theme.spacingS
+                y: Theme.spacingS
                 columns: 8
-                spacing: 3
+                spacing: Theme.spacingXXS
                 Repeater {
                     model: 64
                     delegate: Rectangle {
@@ -551,9 +551,9 @@ FocusScope {
                         readonly property int row: Math.floor(index / 8) + 1
                         readonly property int column: index % 8 + 1
                         readonly property bool on: row <= sizes.rows && column <= sizes.columns
-                        width: 18
-                        height: 18
-                        radius: 3
+                        width: Theme.iconSizeMedium
+                        height: width
+                        radius: Theme.cornerRadiusXXS
                         color: on ? Theme.primary : "transparent"
                         border.width: 1
                         border.color: on ? Theme.primary : Theme.outline
@@ -569,7 +569,7 @@ FocusScope {
             StyledText {
                 id: label
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: grid.height + 12
+                y: grid.y + grid.height + Theme.spacingS
                 text: sizes.columns ? sizes.columns + " × " + sizes.rows : "Table size"
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceVariantText
@@ -599,8 +599,8 @@ FocusScope {
         visible: !!gone
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width, notice.width + 24)
-        height: 40
+        width: Math.min(parent.width, notice.width + Theme.spacingM * 2)
+        height: Theme.buttonHeightS
         z: 60
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh
@@ -621,7 +621,7 @@ FocusScope {
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceText
             }
-            DButton { text: "Undo"; variant: "text"; buttonHeight: 30; focusPolicy: Qt.NoFocus; onClicked: panel.store.reopen() }
+            DButton { text: "Undo"; variant: "text"; buttonHeight: Theme.buttonHeightXS; focusPolicy: Qt.NoFocus; onClicked: panel.store.reopen() }
             ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "close"; onClicked: panel.store.lastClosed = null }
         }
         Timer {

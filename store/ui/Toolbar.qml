@@ -15,7 +15,7 @@ Flow {
     signal findRequested
     signal moreRequested(Item from)
 
-    spacing: 2
+    spacing: Theme.spacingXXS
 
     function run(action) {
         action();

@@ -46,11 +46,11 @@ Row {
 
     DTextField {
         id: field
-        width: parent.width - count.width - 3 * 28 - 4 * parent.spacing
+        width: parent.width - count.width - 3 * closeButton.width - 4 * parent.spacing
         height: 36
         placeholderText: "Find"
         leftIconName: "search"
-        leftIconSize: 18
+        leftIconSize: Theme.iconSizeMedium
         keyForwardTargets: [keys]
         onTextEdited: bar.search(true)
         Item {
@@ -77,5 +77,5 @@ Row {
     }
     ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "keyboard_arrow_up"; tooltipText: "Previous (Shift+Enter)"; onClicked: bar.step(-1) }
     ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "keyboard_arrow_down"; tooltipText: "Next (Enter)"; onClicked: bar.step(1) }
-    ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "close"; tooltipText: "Close (Esc)"; onClicked: bar.close() }
+    ToolButton { id: closeButton; anchors.verticalCenter: parent.verticalCenter; iconName: "close"; tooltipText: "Close (Esc)"; onClicked: bar.close() }
 }

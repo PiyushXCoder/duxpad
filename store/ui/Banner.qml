@@ -33,8 +33,8 @@ Rectangle {
         }
         Row {
             spacing: Theme.spacingS
-            DButton { visible: banner.primary !== ""; text: banner.primary; buttonHeight: 32; onClicked: banner.primaryChosen() }
-            DButton { visible: banner.secondary !== ""; text: banner.secondary; variant: "tonal"; buttonHeight: 32; onClicked: banner.secondaryChosen() }
+            DButton { visible: banner.primary !== ""; text: banner.primary; buttonHeight: Theme.buttonHeightXS; onClicked: banner.primaryChosen() }
+            DButton { visible: banner.secondary !== ""; text: banner.secondary; variant: "tonal"; buttonHeight: Theme.buttonHeightXS; onClicked: banner.secondaryChosen() }
         }
     }
 }

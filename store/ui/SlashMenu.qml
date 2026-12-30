@@ -37,7 +37,7 @@ Card {
         if (query === "")
             dismissed = "";
     }
-    onIndexChanged: list.positionViewAtIndex(index, ListView.Contain)
+    onIndexChanged: list.revealIndex(index)
 
     function handleKey(event) {
         if (!open)
@@ -54,28 +54,30 @@ Card {
         event.accepted = true;
     }
 
+    readonly property real rowHeight: Theme.buttonHeightXS
+
     visible: open
     width: 220
-    height: Math.min(list.contentHeight, 264) + 8
+    height: Math.min(list.contentHeight, rowHeight * 8) + Theme.spacingXS * 2
 
-    ListView {
+    DListView {
         id: list
         anchors.fill: parent
-        anchors.margins: 4
+        anchors.margins: Theme.spacingXS
         clip: true
         model: menu.matches
         delegate: Rectangle {
             required property int index
             required property var modelData
             width: list.width
-            height: 32
+            height: menu.rowHeight
             radius: Theme.cornerRadius
             color: index === menu.index ? Theme.selectedContainer : "transparent"
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 x: Theme.spacingS
                 spacing: Theme.spacingS
-                DIcon { name: modelData.icon; size: 18; color: index === menu.index ? Theme.onSelectedContainer : Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { name: modelData.icon; size: Theme.iconSizeMedium; color: index === menu.index ? Theme.onSelectedContainer : Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
                 StyledText { text: modelData.name; font.pixelSize: Theme.fontSizeMedium; color: index === menu.index ? Theme.onSelectedContainer : Theme.surfaceText; anchors.verticalCenter: parent.verticalCenter }
             }
             MouseArea {
