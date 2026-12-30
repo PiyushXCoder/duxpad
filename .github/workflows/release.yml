@@ -64,6 +64,7 @@ jobs:
             build.tar
 
   test:
+    name: test (${{ matrix.image }})
     needs: build
     runs-on: ubuntu-24.04
     strategy:
@@ -96,10 +97,11 @@ jobs:
       - name: Test
         run: |
           tar -xf build.tar && tar -xf store.tar
-          cmp build/stage/native/libduxpadnative.so store/native/libduxpadnative.so
+          [ "$(sha256sum < build/stage/native/libduxpadnative.so)" = "$(sha256sum < store/native/libduxpadnative.so)" ]
           tools/test-built.sh build
 
-  test-arch: # test programs built on Debian can't start with Arch's Qt, so build those here
+  test-arch: # Test programs built on Debian can't start with Arch's Qt, so build those here
+    name: test (archlinux)
     needs: build
     runs-on: ubuntu-24.04
     container: archlinux:latest
@@ -119,7 +121,7 @@ jobs:
           cmake --build build
           cp store/native/libduxpadnative.so build/stage/native/
           tools/test-built.sh build
-          cmp build/stage/native/libduxpadnative.so store/native/libduxpadnative.so
+          [ "$(sha256sum < build/stage/native/libduxpadnative.so)" = "$(sha256sum < store/native/libduxpadnative.so)" ]
 
   publish:
     needs: [build, test, test-arch]
