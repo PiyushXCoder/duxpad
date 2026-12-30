@@ -52,6 +52,7 @@ jobs:
           strip --strip-unneeded build/stage/native/libduxpadnative.so
       - name: Put the plugin together
         run: |
+          rm -rf store # the last release's copy
           tools/package.sh build/stage/native/libduxpadnative.so md4c store
           tar -cf store.tar store
           tar -cf build.tar build/tst_markdown build/tst_editor build/stage
@@ -96,6 +97,7 @@ jobs:
           name: built
       - name: Test
         run: |
+          rm -rf store
           tar -xf build.tar && tar -xf store.tar
           [ "$(sha256sum < build/stage/native/libduxpadnative.so)" = "$(sha256sum < store/native/libduxpadnative.so)" ]
           tools/test-built.sh build
@@ -116,6 +118,7 @@ jobs:
           name: built
       - name: Test
         run: |
+          rm -rf store
           tar -xf store.tar
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build
