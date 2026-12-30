@@ -75,8 +75,8 @@ TestCase {
     }
     function backups(s, why) { return files.list(s.dataDir + "/backup").filter(n => n.startsWith(why)).map(n => files.read(s.dataDir + "/backup/" + n).text); }
     function test_9a_refusesWhatWouldFreeze() {
-        const long = dir + "/out/long.md", mixed = dir + "/out/mixed.txt"; files.write(long, "word ".repeat(20000)); files.write(mixed, "a\r\nb\n");
-        let s = make(); s.openFile(long); compare(s.open(s.currentTab.id, true).error, "heavy"); s.close(s.current); compare(files.size(long), 100000);
+        const lengthy = dir + "/out/lengthy.md", mixed = dir + "/out/mixed.txt"; files.write(lengthy, "word ".repeat(20000)); files.write(mixed, "a\r\nb\n");
+        let s = make(); s.openFile(lengthy); compare(s.open(s.currentTab.id, true).error, "heavy"); s.close(s.current); compare(files.size(lengthy), 100000);
         s.openFile(mixed); compare(s.open(s.currentTab.id).error, "altered"); verify(s.open(s.currentTab.id, true).ok); s.flush(); compare(files.read(mixed).text, "a\r\nb\n"); s.close(s.current);
         compare(files.read("/dev/zero").error, "notfile"); compare(files.write("/dev/null", "x"), false); compare(files.read(dir).ok, false); s.destroy();
     }

@@ -28,7 +28,7 @@ Then [turn it on](#turn-it-on). After an update, run `dms restart`.
 
 ### From source
 
-Needs DMS 2.2 or newer, Qt 6.8 or newer (base and declarative, with headers), `md4c`, `cmake`, `ninja` and a C++ compiler. On Arch:
+Needs DMS 2.2 or newer, Qt 6.8 or newer (base and declarative, with headers), `md4c` 0.6 or newer, `cmake`, `ninja` and a C++ compiler. On Arch:
 
     sudo pacman -S --needed git qt6-base qt6-declarative md4c cmake ninja gcc
 
@@ -109,6 +109,10 @@ Known limits: unused link reference definitions are dropped on save, tables insi
 
 `-DDUXPAD_SANITIZE=ON` builds with address and undefined-behaviour checks. `FUZZ_SECONDS` and `FUZZ_SEED` control the random tests. The design is in [plan/](plan/).
 
+### Release
+
+Set the new version in `plugin.json` and `CMakeLists.txt` and push. Then, on GitHub, open Actions, choose *Release* and *Run workflow*, type the version and untick *Trial*. It builds the native part on Debian 13, tests it on several distributions, fills `store/` (the ready-to-use plugin; never edit it by hand), tags that commit and publishes the release. A trial only builds and tests.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Prebuilt copies include [md4c](https://github.com/mity/md4c), also MIT.

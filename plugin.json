@@ -9,6 +9,7 @@
     "component": "./DuxpadDaemon.qml",
     "icon": "edit_note",
     "settings": "./DuxpadSettings.qml",
+    "startupCheck": "./StartupCheck.qml",
     "requires_dms": ">=2.2.0",
     "permissions": ["settings_read", "settings_write"]
 }

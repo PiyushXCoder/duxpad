@@ -33,7 +33,7 @@ old=$(cat "$dest/native/libduxpadnative.so" 2>/dev/null | cksum)
 for f in native/qmldir native/libduxpadnative.so; do
     put "$build/stage/$f" "$dest/$f"
 done
-for f in $(cd "$src" && echo core/*.qml ui/*.qml) DuxpadDaemon.qml DuxpadSettings.qml plugin.json; do
+for f in $(cd "$src" && echo core/*.qml ui/*.qml) DuxpadDaemon.qml DuxpadSettings.qml StartupCheck.qml plugin.json; do
     (cd "$src" && put "$f" "$dest/$f")
 done
 new=$(cat "$dest/native/libduxpadnative.so" | cksum)
