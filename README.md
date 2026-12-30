@@ -78,3 +78,7 @@ Known limits: unused link reference definitions are dropped on save, tables insi
     tests/ui/run.sh            # the whole panel, off-screen; needs DMS running
 
 `-DDUXPAD_SANITIZE=ON` builds with address and undefined-behaviour checks. `FUZZ_SECONDS` and `FUZZ_SEED` control the random tests. The design is in [plan/](plan/).
+
+## License
+
+[MIT](LICENSE)
