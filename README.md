@@ -1,8 +1,20 @@
-# Duxpad
+<p align="center">
+  <img src="docs/banner.png" alt="Duxpad: rich notes that slide in from the edge of your desktop, shown in light and dark">
+</p>
 
-A rich text replacement for the DMS (Dux Modular Shell) notepad. It opens in the same slide panel and saves plain Markdown files.
+# <img src="docs/logo.svg" width="32" alt=""> Duxpad
 
-Headings, bold/italic/underline/strike, highlight, text color, checklists, lists, tables, images, links, quotes, code blocks and dividers. Tabs, find, and a `/` menu.
+A rich text replacement for the DMS (Dux Modular Shell) notepad. It opens in the same slide panel, formats as you type, and saves plain Markdown files.
+
+- **Everything in one note:** headings, checklists, tables, images, links, quotes, code, highlights and text color
+- **Quick to write:** type `/` for a menu, or Markdown like `# ` and `[] `
+- **Your files:** one `.md` file per note, saved by itself, with backups
+- **Private:** nothing is fetched from the web, and links never start programs
+- **At home in DMS:** follows your theme, in light and dark
+
+| Dark | Light | The `/` menu |
+|:-:|:-:|:-:|
+| <img src="docs/dark.png" width="270" alt="A note with a picture, checklist, table, quote and code, in the dark theme"> | <img src="docs/light.png" width="270" alt="The same note in the light theme"> | <img src="docs/slash.png" width="270" alt="The slash menu, listing blocks to insert"> |
 
 ## Install
 
