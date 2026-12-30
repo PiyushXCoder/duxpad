@@ -1,0 +1,2 @@
+module Duxpad.Native
+plugin duxpadnative

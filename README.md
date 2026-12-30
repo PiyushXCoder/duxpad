@@ -1,0 +1,80 @@
+# Duxpad
+
+A rich text replacement for the DMS (Dux Modular Shell) notepad. It opens in the same slide panel and saves plain Markdown files.
+
+Headings, bold/italic/underline/strike, highlight, text color, checklists, lists, tables, images, links, quotes, code blocks and dividers. Tabs, find, and a `/` menu.
+
+## Install
+
+Needs DMS 2.2 or newer, Qt 6 (base and declarative, with headers), `md4c`, `cmake`, `ninja` and a C++ compiler. On Arch:
+
+    sudo pacman -S --needed qt6-base qt6-declarative md4c cmake ninja gcc
+
+Then:
+
+    ./install.sh
+    dms ipc call plugin-scan scan
+    dms ipc call plugins enable duxpad
+    dms ipc call duxpad toggle
+
+To update, run `./install.sh` again. If it says the native part changed, run `dms restart`; otherwise `dms ipc call plugins reload duxpad` is enough.
+
+## Shortcut
+
+In your niri config, point the notepad bind at Duxpad:
+
+    Mod+Shift+N { spawn "dms" "ipc" "call" "duxpad" "toggle"; }
+
+To go back to the built-in notepad, change `duxpad` to `notepad`. It is still installed.
+
+## Uninstall
+
+    dms ipc call plugins disable duxpad
+    ./install.sh uninstall
+
+Your notes stay in `~/.local/share/duxpad`.
+
+## Use
+
+| Keys | Does |
+|---|---|
+| `/` | menu of blocks to insert |
+| Ctrl+B, I, U | bold, italic, underline |
+| Ctrl+E | code |
+| Ctrl+Shift+S, H, C | strikethrough, highlight, text color |
+| Ctrl+1, 2, 3, 0 | headings, plain text |
+| Ctrl+Shift+7, 8, 9 | numbered, bulleted, checklist |
+| Ctrl+K | add or edit a link; Ctrl+click opens one |
+| Ctrl+V | paste text, formatted text, tables or images |
+| Ctrl+Shift+V | paste as plain text |
+| Ctrl+F | find |
+| Ctrl+T, W, Tab | new, close, next tab |
+| Ctrl+O, S | open a file, save now |
+| Esc | close the menu, find bar or panel |
+
+Typing `# `, `- `, `1. `, `[] `, `> `, ` ``` ` or `**bold**` formats as you go. Drag an image's corner to resize it, a tab to move it. Double-click a tab to rename it.
+
+The "More" button has *Import from the old notepad* (it copies; the old notes are never changed) and *Remove unused images*. Font, size and autosave are in the DMS plugin settings. Side, gap and transparency follow the built-in notepad.
+
+Other commands: `dms ipc call duxpad open|close|toggle|expand|collapse|toggleExpand|newNote|openFile <absolute path>`.
+
+## Files
+
+- `~/.local/share/duxpad/notes/*.md`: one file per note
+- `~/.local/share/duxpad/assets/`: images
+- `~/.local/share/duxpad/backup/`: each note as it was before its first edit since DMS started, plus `conflict-…` and `unsaved-…` copies of text that would otherwise be lost
+- `~/.local/state/duxpad/session.json`: tabs, titles, cursor positions
+
+Closed notes go to the trash. A `.md` file opened from elsewhere is only written after you edit it, but saving then puts the whole file in Duxpad's Markdown style. Other files are edited as plain text.
+
+Images from the web are never fetched; a placeholder is shown. SVG images are not drawn either, because a small one can freeze the shell. Links open only web pages, mail and existing files, never programs.
+
+Known limits: unused link reference definitions are dropped on save, tables inside list items become ordinary tables, and an image in a table cell can stick out a little.
+
+## Develop
+
+    cmake -B build -G Ninja && cmake --build build
+    ctest --test-dir build --output-on-failure
+    tests/ui/run.sh            # the whole panel, off-screen; needs DMS running
+
+`-DDUXPAD_SANITIZE=ON` builds with address and undefined-behaviour checks. `FUZZ_SECONDS` and `FUZZ_SEED` control the random tests. The design is in [plan/](plan/).

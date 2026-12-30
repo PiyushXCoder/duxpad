@@ -1,0 +1,14 @@
+{
+    "id": "duxpad",
+    "name": "Duxpad",
+    "description": "Rich text notes in the notepad slide panel: images, checkboxes, tables and links, saved as Markdown",
+    "version": "0.1.0",
+    "author": "Piyush",
+    "type": "daemon",
+    "capabilities": ["notes", "clipboard"],
+    "component": "./DuxpadDaemon.qml",
+    "icon": "edit_note",
+    "settings": "./DuxpadSettings.qml",
+    "requires_dms": ">=2.2.0",
+    "permissions": ["settings_read", "settings_write"]
+}
