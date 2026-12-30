@@ -18,18 +18,35 @@ A rich text replacement for the DMS (Dux Modular Shell) notepad. It opens in the
 
 ## Install
 
-Needs DMS 2.2 or newer, Qt 6 (base and declarative, with headers), `md4c`, `cmake`, `ninja` and a C++ compiler. On Arch:
+### Arch Linux
 
-    sudo pacman -S --needed qt6-base qt6-declarative md4c cmake ninja gcc
+Install [`duxpad-git`](https://aur.archlinux.org/packages/duxpad-git) from the AUR, for example with `yay`:
+
+    yay -S duxpad-git
+
+Then [turn it on](#turn-it-on). After an update, run `dms restart`.
+
+### From source
+
+Needs DMS 2.2 or newer, Qt 6.8 or newer (base and declarative, with headers), `md4c`, `cmake`, `ninja` and a C++ compiler. On Arch:
+
+    sudo pacman -S --needed git qt6-base qt6-declarative md4c cmake ninja gcc
 
 Then:
 
+    git clone https://github.com/PiyushXCoder/duxpad.git
+    cd duxpad
     ./install.sh
+
+To update, run `git pull` and `./install.sh` again. If it says the native part changed, run `dms restart`; otherwise `dms ipc call plugins reload duxpad` is enough.
+
+Use one method or the other. Before switching to the AUR package, run `./install.sh uninstall`; your notes are kept.
+
+### Turn it on
+
     dms ipc call plugin-scan scan
     dms ipc call plugins enable duxpad
     dms ipc call duxpad toggle
-
-To update, run `./install.sh` again. If it says the native part changed, run `dms restart`; otherwise `dms ipc call plugins reload duxpad` is enough.
 
 ## Shortcut
 
@@ -42,7 +59,8 @@ To go back to the built-in notepad, change `duxpad` to `notepad`. It is still in
 ## Uninstall
 
     dms ipc call plugins disable duxpad
-    ./install.sh uninstall
+    sudo pacman -R duxpad-git      # if you used the AUR
+    ./install.sh uninstall         # if you installed from source
 
 Your notes stay in `~/.local/share/duxpad`.
 
