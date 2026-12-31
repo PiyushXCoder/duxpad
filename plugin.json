@@ -2,7 +2,7 @@
     "id": "duxpad",
     "name": "Duxpad",
     "description": "Rich text notes in the notepad slide panel: images, checkboxes, tables and links, saved as Markdown",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "author": "Piyush",
     "type": "daemon",
     "capabilities": ["notes", "clipboard"],
