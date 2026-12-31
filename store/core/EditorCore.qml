@@ -11,6 +11,12 @@ TextEdit {
     property color quoteColor: accent
     property color codeSurface: "#22808080"
     property color lineColor: "#66808080"
+    property real boxRadius: 12
+    property real barWidth: 4
+    property real barRadius: 2
+    property real ruleWidth: 1
+    property real frameWidth: 2
+    property real gripSize: 16
     property string folder: ""
     property string assetsFolder: ""
     property int selectedImage: -1
@@ -160,11 +166,11 @@ TextEdit {
             required property var modelData
             readonly property string kind: modelData.type
             z: -1
-            x: modelData.x + (kind === "quote" ? 4 : 0)
+            x: modelData.x + (kind === "quote" ? edit.barWidth : 0)
             y: kind === "divider" ? modelData.y + modelData.height / 2 : modelData.y
-            width: kind === "quote" ? 3 : Math.max(0, edit.width - modelData.x)
-            height: kind === "divider" ? 1 : modelData.height
-            radius: kind === "quote" ? 1.5 : kind === "code" ? 8 : 0
+            width: kind === "quote" ? edit.barWidth : Math.max(0, edit.width - modelData.x)
+            height: kind === "divider" ? edit.ruleWidth : modelData.height
+            radius: kind === "quote" ? edit.barRadius : kind === "code" ? edit.boxRadius : 0
             color: kind === "quote" ? edit.quoteColor : kind === "code" ? edit.codeSurface : edit.lineColor
         }
     }
@@ -182,13 +188,13 @@ TextEdit {
         height: width * ratio
         color: grip.active ? Qt.alpha(edit.accent, 0.15) : "transparent"
         border.color: edit.accent
-        border.width: 2
+        border.width: edit.frameWidth
 
         Rectangle {
             objectName: "imageGrip"
-            width: 14
-            height: 14
-            radius: 7
+            width: edit.gripSize
+            height: width
+            radius: width / 2
             color: edit.accent
             anchors.horizontalCenter: parent.right
             anchors.verticalCenter: parent.bottom

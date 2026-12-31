@@ -259,7 +259,7 @@ FocusScope {
             onColorRequested: from => { const was = colors.visible; panel.closeCards(); colors.spot = panel.besideButton(from); colors.visible = !was; }
             onTableRequested: from => {
                 if (s.table) {
-                    tableMenu.openAt(from.mapToItem(panel, 0, 0).x - 120, from.mapToItem(panel, 0, from.height + 4).y);
+                    tableMenu.openAt(from.mapToItem(panel, 0, 0).x - 120, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y);
                     return;
                 }
                 const was = sizes.visible;
@@ -267,7 +267,7 @@ FocusScope {
                 sizes.spot = panel.besideButton(from);
                 sizes.visible = !was;
             }
-            onMoreRequested: from => moreMenu.openAt(panel.width - moreMenu.width, from.mapToItem(panel, 0, from.height + 4).y)
+            onMoreRequested: from => moreMenu.openAt(panel.width - moreMenu.width, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y)
         }
         FindBar {
             id: find
@@ -311,7 +311,7 @@ FocusScope {
     }
     // Scrolls so the given position is in view.
     function reveal(position) {
-        const r = edit.positionToRectangle(position), pad = 24;
+        const r = edit.positionToRectangle(position), pad = Theme.spacingXL;
         const max = Math.max(0, flick.contentHeight - flick.height);
         if (r.y - pad < flick.contentY)
             flick.contentY = Math.max(0, r.y - pad);
@@ -338,8 +338,8 @@ FocusScope {
             EditorCore {
                 id: edit
                 objectName: "duxpadEditor"
-                width: flick.width - 12
-                height: Math.max(implicitHeight + 24, flick.height)
+                width: flick.width - Theme.spacingM
+                height: Math.max(implicitHeight + Theme.spacingXL, flick.height)
                 focus: true
                 visibleArea: Qt.rect(0, flick.contentY, flick.width, flick.height)
                 font.family: panel.options.fontFamily || Theme.fontFamily
@@ -351,7 +351,14 @@ FocusScope {
                 quoteColor: Theme.withAlpha(Theme.primary, 0.6)
                 codeSurface: Theme.withAlpha(Theme.surfaceText, 0.07)
                 lineColor: Theme.withAlpha(Theme.outline, 0.6)
+                boxRadius: Theme.cornerRadius
+                barWidth: Theme.spacingXS
+                barRadius: Theme.cornerRadiusXXS
+                ruleWidth: Theme.dividerWidth
+                frameWidth: Theme.outlineWidthFocused
+                gripSize: Theme.iconSizeSmall
                 look: ({
+                        line: Theme.withAlpha(Theme.outline, 0.6),
                         text: Theme.surfaceText,
                         link: Theme.primary,
                         dim: Theme.surfaceTextMedium,
@@ -435,7 +442,7 @@ FocusScope {
 
         StyledText {
             visible: edit.length === 0 && panel.problem === ""
-            x: 2
+            x: Theme.spacingXXS
             text: "Write something, or type / for more"
             color: Theme.withAlpha(Theme.surfaceText, 0.4)
             font.family: edit.font.family
@@ -518,7 +525,7 @@ FocusScope {
                         height: width
                         radius: Theme.cornerRadiusFull
                         color: modelData || "transparent"
-                        border.width: index === colors.index ? 2 : modelData ? 0 : 1
+                        border.width: index === colors.index ? Theme.outlineWidthFocused : modelData ? 0 : Theme.outlineWidth
                         border.color: index === colors.index ? Theme.surfaceText : Theme.outline
                         DIcon { visible: !modelData; anchors.centerIn: parent; name: "format_color_reset"; size: Theme.iconSizeSmall; color: Theme.surfaceText }
                         MouseArea {
@@ -555,7 +562,7 @@ FocusScope {
                         height: width
                         radius: Theme.cornerRadiusXXS
                         color: on ? Theme.primary : "transparent"
-                        border.width: 1
+                        border.width: Theme.outlineWidth
                         border.color: on ? Theme.primary : Theme.outline
                         MouseArea {
                             anchors.fill: parent
@@ -604,7 +611,7 @@ FocusScope {
         z: 60
         radius: Theme.cornerRadius
         color: Theme.surfaceContainerHigh
-        border.width: 1
+        border.width: Theme.outlineWidth
         border.color: Theme.outlineStrong
         Row {
             id: notice

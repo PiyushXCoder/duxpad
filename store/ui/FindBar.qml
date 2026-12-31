@@ -47,7 +47,6 @@ Row {
     DTextField {
         id: field
         width: parent.width - count.width - 3 * closeButton.width - 4 * parent.spacing
-        height: 36
         placeholderText: "Find"
         leftIconName: "search"
         leftIconSize: Theme.iconSizeMedium
@@ -68,7 +67,7 @@ Row {
     }
     StyledText {
         id: count
-        width: 56
+        width: Theme.fontSizeSmall * 5
         horizontalAlignment: Text.AlignHCenter
         anchors.verticalCenter: parent.verticalCenter
         text: field.text === "" ? "" : bar.hits.length ? (bar.at + 1) + "/" + bar.hits.length : "None"
