@@ -251,6 +251,7 @@ FocusScope {
             id: tools
             width: parent.width
             controller: edit.controller
+            full: panel.options.formatButtons ?? true
             enabled: panel.problem === ""
             onActed: panel.focusEditor()
             onLinkRequested: panel.editLink()
@@ -366,7 +367,7 @@ FocusScope {
                         codeBg: Theme.withAlpha(Theme.surfaceText, 0.1),
                         mark: Theme.withAlpha(Theme.warning, 0.35),
                         found: Theme.withAlpha(Theme.primary, 0.4),
-                        mono: Theme.monoFontFamily,
+                        mono: panel.options.monoFontFamily || Theme.monoFontFamily,
                         size: panel.options.fontSize ?? 15
                     })
 
@@ -689,6 +690,7 @@ FocusScope {
         onClosed: panel.focusEditor()
         Act { owner: moreMenu; text: "Open file…"; iconName: "folder_open"; shortcutText: "Ctrl+O"; run: () => panel.browse("open") }
         Act { owner: moreMenu; text: "Save a copy…"; iconName: "save_as"; run: () => panel.browse("copy") }
+        Act { owner: moreMenu; text: "Settings…"; iconName: "settings"; run: () => PopoutService.openSettingsWithTab("plugin:duxpad") }
         Act {
             owner: moreMenu
             text: "Import from the old notepad"

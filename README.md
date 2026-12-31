@@ -86,7 +86,7 @@ Your notes stay in `~/.local/share/duxpad`.
 
 Typing `# `, `- `, `1. `, `[] `, `> `, ` ``` ` or `**bold**` formats as you go. Drag an image's corner to resize it, a tab to move it. Double-click a tab to rename it.
 
-The "More" button has *Import from the old notepad* (it copies; the old notes are never changed) and *Remove unused images*. Font, size and autosave are in the DMS plugin settings. Side, gap and transparency follow the built-in notepad.
+The "More" button has *Import from the old notepad* (it copies; the old notes are never changed) and *Remove unused images*. *Settings* in the same menu opens Duxpad's page in the DMS settings: fonts, text size, side, widths, opacity, gap, formatting buttons and autosave. Side, opacity and gap follow the built-in notepad until you change them.
 
 Other commands: `dms ipc call duxpad open|close|toggle|expand|collapse|toggleExpand|newNote|openFile <absolute path>`.
 

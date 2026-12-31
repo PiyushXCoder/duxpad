@@ -2,6 +2,7 @@
 # Drives the real panel with real DMS widgets, off-screen, in a throwaway home with no access to
 # the running session. Needs DMS running once so its unpacked UI can be copied.
 #   tests/ui/run.sh [folder for screenshots]
+# ONLY=tabs,links runs just those parts; runs with different parts can go side by side.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "$here/../.." && pwd)
@@ -34,12 +35,13 @@ ShellRoot {
     }
 }
 Q
-DUXPAD_DEST="$t/plugin/duxpad" DUXPAD_BUILD="${DUXPAD_BUILD:-$src/build}" "$src/install.sh" >/dev/null
+mkdir -p "${DUXPAD_BUILD:=$src/build}"
+DUXPAD_DEST="$t/plugin/duxpad" DUXPAD_BUILD="$DUXPAD_BUILD" flock "$DUXPAD_BUILD" "$src/install.sh" >/dev/null
 cp "$here"/*.qml "$here"/fixtures/* "$t/plugin/"
 
 env -i PATH=/usr/local/bin:/usr/bin LANG=C.UTF-8 HOME="$t/home" XDG_CONFIG_HOME="$t/home/.config" XDG_STATE_HOME="$t/home/.state" \
     XDG_DATA_HOME="$t/home/.data" XDG_CACHE_HOME="$t/home/.cache" XDG_RUNTIME_DIR="$t/home/run" DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-    SHOT_DIR="$shots" QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Material QT_QUICK_BACKEND=software \
+    SHOT_DIR="$shots" ONLY="${ONLY:-}" QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=Material QT_QUICK_BACKEND=software \
     timeout 90 qs -p "$t/tree" --no-color > "$t/log" 2>&1 &
 pid=$!
 while kill -0 $pid 2>/dev/null && ! grep -q DONE "$t/log"; do sleep 0.2; done

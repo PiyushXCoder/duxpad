@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import Quickshell
 import qs.Common
 
 TestCase {
@@ -7,6 +8,13 @@ TestCase {
     property var panel; property var other; property var notes; property var page; property var slide; property var options; property string out
     readonly property var ed: panel.editor
     property int bad: 0
+    QtObject {
+        id: service
+        property var saved: ({})
+        signal pluginDataChanged(string id)
+        function loadPluginData(id, key, fallback) { return saved[key] ?? fallback; }
+        function savePluginData(id, key, value) { saved = Object.assign({}, saved, { [key]: value }); pluginDataChanged(id); }
+    }
     property int good: 0
     when: false
     Component.onCompleted: starter.start()
@@ -29,8 +37,8 @@ TestCase {
     function menuRow(text) { let win = panel.Window.window, row = null; const o = win.contentItem.parent ?? win.contentItem; row = all_(win.contentItem, c => c.text === text && c.iconName !== undefined)[0]; if (!row) ok(false, "no menu row " + text); return row; }
 
     function all() {
-        const only = "ONLY";
-        for (const name of ["formats", "checkbox", "slash", "links", "tables", "images", "find", "tabs", "sync", "outside", "settings", "steady", "theme", "keys"]) {
+        const only = Quickshell.env("ONLY");
+        for (const name of only ? only.split(",") : ["formats", "checkbox", "slash", "links", "tables", "images", "find", "tabs", "sync", "outside", "settings", "appearance", "steady", "theme", "keys"]) {
             try { t["go_" + name](); } catch (e) { bad++; console.log("BAD", name, e, e.stack); }
             console.log("RAN", name);
         }
@@ -118,7 +126,19 @@ TestCase {
     }
     function go_settings() {
         fresh("size"); options.pluginData = { fontSize: 24, fontFamily: "monospace" }; t.wait(100); eq(ed.font.pixelSize, 24, "size live"); ok(ed.cursorRectangle.height > 24, "text grows " + ed.cursorRectangle.height); shot("settings"); options.pluginData = ({}); t.wait(60); eq(ed.font.pixelSize, 15, "size back");
-        const f = notes.dataDir + "/../out/s.md"; notes.files.write(f, "a\n"); notes.autosave = false; notes.openFile(f); t.wait(60); type("b"); t.wait(1200); eq(notes.files.read(f).text, "a\n", "no autosave"); key(Qt.Key_S, Qt.ControlModifier); eq(notes.files.read(f).text, "ba\n", "ctrl+s saves"); notes.autosave = true;
+        const dir = notes.dataDir + "/../out", f = dir + "/s.md"; notes.files.mkpath(dir); notes.files.write(f, "a\n"); notes.autosave = false; notes.openFile(f); t.wait(60); type("b"); t.wait(1200); eq(notes.files.read(f).text, "a\n", "no autosave"); key(Qt.Key_S, Qt.ControlModifier); eq(notes.files.read(f).text, "ba\n", "ctrl+s saves"); notes.autosave = true;
+    }
+    function go_appearance() {
+        fresh("look"); options.pluginData = { formatButtons: false, monoFontFamily: "Some Mono" }; t.wait(100); ok(!all_(panel, c => c.tooltipText === "Bold (Ctrl+B)").length, "formatting buttons hidden"); ok(!!button("More"), "More stays"); eq(ed.look.mono, "Some Mono", "code font"); shot("few-buttons");
+        options.pluginData = ({}); t.wait(60); ok(!!button("Bold"), "formatting buttons back");
+        const c = Qt.createComponent("duxpad/DuxpadSettings.qml"); if (c.status !== Component.Ready) { ok(false, c.errorString()); return; }
+        const p = c.createObject(page, { width: page.width, z: 99, pluginService: service }); page.children[1].visible = false; t.wait(400); shot("settings-page");
+        const row = text => all_(p, c => c.isSettingsRow && c.text === text)[0];
+        eq(row("Text size").value, 15, "default size"); row("Text size").sliderValueChanged(20); eq(service.saved.fontSize, 20, "size saved"); eq(row("Text size").value, 20, "size shown");
+        eq(row("Side").value, "", "side follows the notepad"); row("Side").valueSelected("left"); eq(service.saved.side, "left", "side saved");
+        for (const [text, flag, key, n] of [["Custom opacity", "customOpacity", "opacity", 55], ["Custom gap", "customGap", "gap", 12]]) { row(text).toggled(true); eq(service.saved[flag], true, text); ok(service.saved[key] !== undefined, text + " starts from the current value"); row(text).sliderValueChanged(n); eq(service.saved[key], n, text + " saved"); eq(row(text).value, n, text + " shown"); }
+        row("Expanded width").sliderValueChanged(1100); eq(service.saved.expandedWidth, 1100, "expanded width"); row("Formatting buttons").toggled(false); eq(service.saved.formatButtons, false, "buttons saved"); eq(row("Formatting buttons").checked, false, "buttons shown");
+        t.wait(400); shot("settings-changed"); p.destroy(); page.children[1].visible = true; t.wait(50);
     }
     function go_steady() {
         fresh(); for (let i = 0; i < 70; i++) { t.keyClick("a"); t.wait(50); } const kept = notes.files.read(notes.currentTab.path).text.trim().length; ok(kept > 10, "saved during nonstop typing: " + kept);

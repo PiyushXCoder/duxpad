@@ -13,6 +13,12 @@ PluginComponent {
 
     property var popoutService: null
 
+    // A number from the settings page, or the fallback while it isn't set.
+    function number(key, fallback) {
+        const n = Number(pluginData[key] ?? NaN);
+        return isNaN(n) ? fallback : n;
+    }
+
     NoteStore {
         id: notes
         autosave: root.pluginData.autosave ?? true
@@ -30,13 +36,18 @@ PluginComponent {
             // keyboard exclusively, and the compositor only hands it back to a surface that still wants it.
             WlrLayershell.keyboardFocus: !isVisible || (ModalManager.currentModalsByScreen[modelData?.name ?? ""] && !suppressOverlayLayer) ? WlrKeyboardFocus.None : CompositorService.isMango ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
             layerNamespace: "dms:duxpad"
-            slideoutWidth: 480
+            readonly property real roomiest: Math.max(320, (modelData?.width ?? 1920) - edgeGap * 2)
+            slideoutWidth: Math.min(roomiest, root.number("width", 480))
             expandable: true
-            expandedWidthValue: 960
-            edgeGap: SettingsData.notepadEffectiveEdgeGap
+            expandedWidth: root.pluginData.startExpanded ?? false
+            expandedWidthValue: Math.min(roomiest, Math.max(slideoutWidth, root.number("expandedWidth", 960)))
+            // DSlideout makes the window exactly as wide as the expanded panel, but the panel also sits a gap away
+            // from the edge and overshoots while it springs open. Without the extra room its far corners are cut off.
+            implicitWidth: expandedWidthValue + edgeGap + 64
+            edgeGap: root.pluginData.customGap ? root.number("gap", 4) : SettingsData.notepadEffectiveEdgeGap
             frameSurfaceEnabled: true
-            slideEdge: SettingsData.notepadSlideoutSide
-            customTransparency: Theme.notepadTransparency
+            slideEdge: ["left", "right"].includes(root.pluginData.side) ? root.pluginData.side : SettingsData.notepadSlideoutSide
+            customTransparency: root.pluginData.customOpacity ? root.number("opacity", 100) / 100 : Theme.notepadTransparency
             contentSource: Qt.resolvedUrl("ui/Panel.qml")
             contentProperties: ({
                     slideout: slideout,
