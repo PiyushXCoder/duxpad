@@ -130,6 +130,7 @@ private:
     QPointer<QTextDocument> m_doc;
     QPointer<dux::Styler> m_styler;
     int m_cursor = 0, m_selStart = 0, m_selEnd = 0;
+    void recolorTables();
     int m_busy = 0;
     bool m_plain = false, m_crlf = false, m_statePending = false, m_repair = false, m_layoutCheck = false, m_boxPressed = false, m_ownRelease = false;
     QString m_front; // YAML front matter, kept verbatim

@@ -121,6 +121,9 @@ void DocumentController::setSelEnd(int p)
 void DocumentController::setLook(const QVariantMap &l)
 {
     m_look = l;
+    const QColor line = l.value(QStringLiteral("line")).value<QColor>();
+    if (line.isValid())
+        tableLine() = line;
     if (m_styler) {
         Look &k = m_styler->look;
         auto color = [&](const char *n, QColor &c) {
@@ -141,8 +144,36 @@ void DocumentController::setLook(const QVariantMap &l)
             k.size = l.value(QStringLiteral("size")).toInt();
         Busy busy(m_busy);
         m_styler->rehighlight();
+        recolorTables();
     }
     emit lookChanged();
+}
+
+// Table borders are part of the document, so changing them is an edit that Qt records. Undo history
+// matters more than a line's colour: a note that has some gets the new colour when next loaded.
+void DocumentController::recolorTables()
+{
+    if (m_doc->isUndoAvailable() || m_doc->isRedoAvailable())
+        return;
+    QList<QTextTable *> stale;
+    QList<QTextFrame *> frames{m_doc->rootFrame()};
+    while (!frames.isEmpty()) {
+        QTextFrame *f = frames.takeLast();
+        frames += f->childFrames();
+        if (auto *t = qobject_cast<QTextTable *>(f); t && t->format().borderBrush() != QBrush(tableLine()))
+            stale += t;
+    }
+    if (stale.isEmpty())
+        return;
+    const bool modified = m_doc->isModified();
+    m_doc->setUndoRedoEnabled(false);
+    for (QTextTable *t : std::as_const(stale)) {
+        QTextTableFormat f = t->format();
+        f.setBorderBrush(tableLine());
+        t->setFormat(f);
+    }
+    m_doc->setUndoRedoEnabled(true);
+    m_doc->setModified(modified);
 }
 
 QString DocumentController::query() const { return m_styler ? m_styler->query : QString(); }

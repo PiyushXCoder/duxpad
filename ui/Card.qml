@@ -12,7 +12,7 @@ Rectangle {
     z: 50
     radius: Theme.cornerRadius
     color: Theme.surfaceContainerHigh
-    border.width: 1
+    border.width: Theme.outlineWidth
     border.color: Theme.outlineStrong
 
     // Clicks must not fall through to the note.

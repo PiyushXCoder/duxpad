@@ -226,6 +226,20 @@ private slots:
         load("top\n\n| a |\n|---|\n| b |\n"); put("top"); key(Qt::Key_Delete); QCOMPARE(save(), "top\n\n| a |\n|---|\n| b |\n");
         QGuiApplication::clipboard()->setText("x\ny | z\n\nw"); put("b"); key(Qt::Key_V, Qt::ControlModifier); QCOMPARE(save(), "top\n\n| a |\n|---|\n| bx y \\| z  w |\n");
     }
+    void tableTheme() // borders follow the theme without touching the undo history
+    {
+        auto line = [&] { return QTextCursor(doc->findBlock(doc->toRawText().indexOf("aa"))).currentTable()->format().borderBrush().color(); };
+        auto look = [&](const char *c) { edit->setProperty("look", QVariantMap{{"line", QColor(c)}}); settle(); };
+        const QString md = "text\n\n| aa | bb |\n| --- | --- |\n| cc | dd |\n";
+        look("#ff0000"); load(md); QCOMPARE(line(), QColor("#ff0000")); const QString saved = save();
+        look("#00ff00"); QCOMPARE(line(), QColor("#00ff00")); QVERIFY(!state("canUndo")); QCOMPARE(save(), saved);
+        put("text"); type("x"); const QString typed = save();
+        look("#0000ff"); QCOMPARE(save(), typed); QVERIFY(state("canUndo")); // history is kept
+        stepBack(false); QCOMPARE(save(), saved); QVERIFY(!state("canUndo")); QVERIFY(state("canRedo"));
+        look("#ff00ff"); QVERIFY(state("canRedo")); stepBack(true); QCOMPARE(save(), typed);
+        load(typed); QCOMPARE(line(), QColor("#ff00ff"));
+        look("#80808080");
+    }
     void links()
     {
         load("go here now\n"); const int i = 3;

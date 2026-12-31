@@ -55,6 +55,12 @@ QTextBlockFormat blockFormat(const Block &b)
     return f;
 }
 
+QColor &tableLine()
+{
+    static QColor line(128, 128, 128, 110);
+    return line;
+}
+
 QTextTableFormat tableFormat(int quote)
 {
     QTextTableFormat f;
@@ -68,7 +74,7 @@ QTextTableFormat tableFormat(int quote)
     f.setBottomMargin(6);
     f.setLeftMargin(16 * quote);
     f.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
-    f.setBorderBrush(QColor(128, 128, 128, 110)); // readable on light and dark
+    f.setBorderBrush(tableLine());
     f.setProperty(P_Quote, quote);
     return f;
 }

@@ -14,7 +14,7 @@ Rectangle {
     height: visible ? body.height + Theme.spacingM * 2 : 0
     radius: Theme.cornerRadius
     color: Theme.warningHover
-    border.width: 1
+    border.width: Theme.outlineWidth
     border.color: Theme.warning
 
     Column {

@@ -64,7 +64,7 @@ Row {
                 height: scroller.height
                 radius: Theme.cornerRadius
                 color: active ? Theme.selectedContainer : area.containsMouse ? Theme.primaryHoverLight : dragged ? Theme.surfaceContainerHigh : "transparent"
-                border.width: active ? 0 : 1
+                border.width: active ? 0 : Theme.outlineWidth
                 border.color: dragged ? Theme.primary : Theme.outlineMedium
 
                 MouseArea {

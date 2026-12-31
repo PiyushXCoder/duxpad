@@ -35,6 +35,7 @@ int quoteOf(const QTextBlock &b);
 int levelOf(const QTextBlock &b); // list depth, for items and their continuations
 
 QTextBlockFormat blockFormat(const Block &b);
+QColor &tableLine(); // border colour, from the theme
 QTextTableFormat tableFormat(int quote);
 QTextListFormat listFormat(bool ordered, int level, int start = 1);
 QTextCharFormat charFormat(const Span &s);
