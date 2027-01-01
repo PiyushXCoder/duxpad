@@ -4,32 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duxpad: rich notes for your desktop</title>
-<meta name="description" content="Duxpad is a free, open source notes panel for the DMS desktop shell. Notes are saved as Markdown files on your computer.">
+<meta name="description" content="Duxpad is a free, open source notes panel for Dux Modular Shell on Linux. It formats as you type and saves plain Markdown files.">
+<meta property="og:title" content="Duxpad">
+<meta property="og:description" content="Rich notes that slide in from the edge of your desktop.">
+<meta property="og:image" content="https://duxpad.piyushxcoder.in/banner.png">
+<meta name="theme-color" content="#1a1038">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><img src="/logo.svg" alt=""><a href="/">Duxpad</a></header>
+<div class="sky">
+<svg class="stars" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff"><g opacity=".75"><circle cx="118" cy="128" r="2"/><circle cx="420" cy="92" r="1.6"/><circle cx="760" cy="255" r="2.2"/><circle cx="820" cy="120" r="1.6"/><circle cx="905" cy="330" r="1.8"/><circle cx="980" cy="420" r="1.5"/><circle cx="1010" cy="190" r="2"/><circle cx="1240" cy="80" r="1.7"/><circle cx="1480" cy="260" r="2"/><circle cx="1120" cy="300" r="1.4"/></g></svg>
+<svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+<circle class="moon" cx="815" cy="128" r="48" fill="#ffe0bd"/>
+<path fill="#6a43b3" d="M0 250 190 110l150 120L560 60l260 200 190-120 220 150 190-130 180 120v200H0z"/>
+<path fill="#442a80" d="M0 320l230-130 210 120 240-150 260 160 220-110 240 130 200-90v230H0z"/>
+<path fill="#1b1136" d="M0 372c300-62 640-58 900-22s470 14 700-26v96H0z"/>
+<path fill="#ffad80" d="M560 352l34-62 34 62z"/><path fill="#1b1136" d="M586 352l8-40 10 40z"/>
+</svg>
+<header class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="">Duxpad</a><a class="soft" href="https://github.com/PiyushXCoder/duxpad">GitHub</a></header>
+<div class="hero">
+<div class="say">
+<h1>Notes that slide in when you need them</h1>
+<p>Duxpad is a free notes panel for Dux Modular Shell on Linux. It formats as you type and saves plain Markdown files.</p>
+<div class="does"><a class="button" href="#install">Install Duxpad</a><button class="button quiet" id="slide" type="button" hidden>Slide it away</button><button class="button quiet" id="theme" type="button" hidden>Light theme</button></div>
+</div>
+<div class="edge"><div class="panel" id="panel"><img src="/dark.webp" width="960" height="1230" alt="A Duxpad note called Weekend in the hills, with a picture, a checklist, a table, a quote and code"><img class="day" src="/light.webp" width="960" height="1230" alt=""></div></div>
+</div>
+</div>
 <main>
-<h1>Rich notes that slide in from the edge of your desktop</h1>
-<p>Duxpad is a free, open source notes panel for DMS (Dux Modular Shell) on Linux. It formats as you type and saves every note as a plain Markdown file on your computer.</p>
-<p><a href="https://github.com/PiyushXCoder/duxpad#install">Install Duxpad</a> or <a href="https://github.com/PiyushXCoder/duxpad">see the source code</a>.</p>
-<picture>
-<source srcset="/dark.png" media="(prefers-color-scheme: dark)">
-<img class="shot" src="/light.png" width="960" height="1230" alt="A Duxpad note with a picture, a checklist, a table, a quote and code">
-</picture>
-<h2>What it does</h2>
-<ul>
-<li>Headings, checklists, tables, images, links, quotes, code, highlights and text color</li>
-<li>A menu of blocks when you type <code>/</code></li>
-<li>One <code>.md</code> file per note, saved by itself</li>
-<li>Follows your desktop theme, in light and dark</li>
-</ul>
-<h2>Google Drive backup</h2>
-<p class="soft">In development; not in the released version yet.</p>
-<p>You will be able to connect your Google account to back up your notes and their images to your own Google Drive, and restore them from there. It is optional and off until you turn it on.</p>
-<p>Duxpad will ask only for access to the files it creates in your Drive. It can't see the rest of your Drive. The <a href="/privacy">privacy policy</a> explains what is stored and where.</p>
+<section class="pair">
+<div>
+<h2>Type Markdown, see the real thing</h2>
+<p class="soft">The marks turn into formatting as you go. If you don't know Markdown, press <code>/</code> and pick from the menu.</p>
+<table class="typed">
+<tr><td># Weekend</td><td class="h">Weekend</td></tr>
+<tr><td>[] Buy coffee</td><td><span class="box"></span>Buy coffee</td></tr>
+<tr><td>**Friday at 5**</td><td><strong>Friday at 5</strong></td></tr>
+<tr><td>&gt; Start early</td><td><div class="q">Start early</div></td></tr>
+</table>
+</div>
+<div class="menu"><img src="/slash.webp" width="960" height="1160" loading="lazy" alt="The slash menu open in a note, listing blocks to insert"></div>
+</section>
+<section class="pair">
+<div class="file"><p>~/.local/share/duxpad/notes/</p><pre><b>#</b> Weekend in the hills
+
+Leaving <b>**</b>Friday at 5<b>**</b>. Rain is likely.
+
+<b>- [x]</b> Book the campsite
+<b>- [ ]</b> Charge the head torches
+
+<b>&gt;</b> Start early.</pre></div>
+<div>
+<h2>Your notes are just files</h2>
+<p class="soft">One <code>.md</code> file per note, saved on your computer by itself. Open them in any editor, search them, or keep them in Git. If you stop using Duxpad, you still have everything.</p>
+</div>
+</section>
+<section>
+<div class="cloud">
+<div><h2>Back up to your own Google Drive</h2><p class="soon">Coming in the next version</p></div>
+<div>
+<p>Sign in with Google, and Duxpad copies your notes and their images to a folder in your Drive. You can restore them on any computer. It stays off until you turn it on.</p>
+<p>Duxpad can only see files it made there, never the rest of your Drive. There is no Duxpad server in between. The <a href="/privacy">privacy policy</a> has the details.</p>
+</div>
+</div>
+</section>
+<section class="install" id="install">
+<h2>Install it on Arch</h2>
+<pre><code>yay -S duxpad-git
+dms ipc call plugin-scan scan
+dms ipc call plugins enable duxpad
+dms ipc call duxpad toggle</code></pre>
+<p class="soft">Needs DMS 2.2 or newer. For other systems, <a href="https://github.com/PiyushXCoder/duxpad#from-source">build it from source</a>.</p>
+</section>
 </main>
-<footer><a href="/privacy">Privacy policy</a> · <a href="https://github.com/PiyushXCoder/duxpad/issues">Help and contact</a></footer>
+<footer><a href="/privacy">Privacy policy</a><a href="https://github.com/PiyushXCoder/duxpad">Source code</a><a href="https://github.com/PiyushXCoder/duxpad/issues">Help and contact</a></footer>
+<script>
+const panel = document.getElementById("panel"), slide = document.getElementById("slide"), theme = document.getElementById("theme");
+slide.hidden = theme.hidden = false;
+slide.onclick = () => { slide.textContent = panel.classList.toggle("away") ? "Slide it back in" : "Slide it away"; };
+theme.onclick = () => { theme.textContent = panel.classList.toggle("light") ? "Dark theme" : "Light theme"; };
+</script>
 </body>
 </html>
