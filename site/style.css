@@ -66,7 +66,6 @@ main section { padding: clamp(4rem, 9vw, 7.5rem) var(--side) 0; }
 
 .cloud { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 5rem); background: var(--raised); border-radius: 28px; padding: clamp(1.75rem, 4.5vw, 3.75rem); }
 .cloud p + p { margin-top: 1rem; }
-.cloud .soon { margin-top: 1.1rem; color: var(--ember); }
 
 .install pre { position: relative; margin: 1.6rem 0 1.2rem; padding: 1.3rem 1.4rem; background: #120b26; border-radius: 18px; overflow-x: auto; line-height: 1.9; max-width: 44rem; }
 footer { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin-top: clamp(4rem, 9vw, 7rem); padding: 1.75rem var(--side) 2.5rem; border-top: 1px solid var(--line); color: var(--soft); }
