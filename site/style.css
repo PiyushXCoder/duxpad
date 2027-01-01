@@ -25,7 +25,7 @@ code, pre { font-family: var(--mono); font-size: .92em; }
 .stars { position: absolute; inset: 0; width: 100%; height: 60%; }
 .bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem var(--side) 0; }
 .brand { display: flex; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; }
-.brand img { width: 34px; height: 34px; }
+.brand img { width: 42px; height: 42px; }
 .hero { position: relative; z-index: 2; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) min(30rem, 40vw); align-items: center; gap: 3rem; padding: 0 var(--side); }
 .say { padding: 2rem 0 9rem; }
 .say h1 { font-size: clamp(2.7rem, 5.7vw, 5.1rem); max-width: 11ch; }
