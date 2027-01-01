@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Duxpad">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5bd6"/><stop offset="1" stop-color="#2b1d5c"/></linearGradient>
-  </defs>
-  <rect width="256" height="256" rx="60" fill="url(#bg)"/>
-  <!-- the screen, and the note sliding in from its right edge -->
-  <rect x="36" y="56" width="184" height="144" rx="20" fill="#fff" fill-opacity=".14"/>
-  <rect x="92" y="40" width="128" height="176" rx="22" fill="#f6efff"/>
-  <rect x="112" y="64" width="64" height="14" rx="7" fill="#2b1d5c"/>
-  <rect x="112" y="98" width="26" height="26" rx="7" fill="#ff9d6c"/>
-  <path d="M118 111l5 6 9-11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="148" y="105" width="52" height="12" rx="6" fill="#b9a4e6"/>
-  <rect x="114.5" y="138.5" width="21" height="21" rx="5" fill="none" stroke="#8a5bd6" stroke-width="5"/>
-  <rect x="148" y="143" width="40" height="12" rx="6" fill="#8a5bd6"/>
-  <rect x="112" y="178" width="88" height="12" rx="6" fill="#d9ccf5"/>
+  <rect width="256" height="256" rx="60" fill="#fff"/>
+  <!-- a guava that leads ("dux" is Latin for leader): a thin pen line over pale washes, printed slightly off -->
+  <g transform="translate(-4 3)">
+    <path fill="#a9d490" d="M150 78c20-26 54-26 74 2-24 20-54 18-74-2z"/>
+    <path fill="#dcedaa" d="M124 88c-12-5-26-4-38 3-21 12-34 35-34 61 0 36 31 62 72 62s72-26 72-62c0-26-13-49-34-61-12-7-26-8-38-3z"/>
+  </g>
+  <g fill="none" stroke="#3c4a34" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 78c20-26 54-26 74 2-24 20-54 18-74-2 24-2 50-2 74 2"/>
+    <path d="M124 88c-12-5-26-4-38 3-21 12-34 35-34 61 0 36 31 62 72 62s72-26 72-62c0-26-13-49-34-61-12-7-26-8-38-3z"/>
+    <path fill="#ffd76a" d="M92 90l-7-38 21 15 18-29 18 29 21-15-7 38c-20-6-44-6-64 0z"/>
+    <path d="M90 137c6-2 12-1 18 3M158 137c-6-2-12-1-18 3M108 172c10 7 24 6 34-4"/>
+    <path stroke-width="7" d="M101 150h.1M147 150h.1"/>
+    <path d="M68 140h.1M74 158h.1M66 170h.1M178 128h.1M184 148h.1M174 166h.1"/>
+  </g>
 </svg>
