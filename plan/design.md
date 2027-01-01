@@ -48,6 +48,17 @@ Use only public Qt APIs so minor Qt updates do not need a rebuild. In CMake, kee
 
 **Outside files (`openFile`):** `.md` opens rich and is written only after a real edit, since saving can normalise its formatting. Everything else opens as plain text and is saved exactly as typed.
 
+## Google Drive backup
+
+`src/drive.cpp` does all the work, asynchronously, as one object for the whole shell; `core/DriveBackup.qml` connects it to the note store and `ui/DriveCard.qml` shows it in the settings.
+
+- One way, with restore. Two-way sync would need rules for conflicts and deletions, so it is left out.
+- Only the `drive.file` permission. Folders are found by private properties, so renaming them in Drive is harmless.
+- Runs when saves pause for a minute, every 10 minutes while they don't, and after an hourly look for changes by other apps. With nothing to send, Drive is not contacted.
+- Before the first upload of a session, and after any failure, Drive's own list is compared with what we remember. That prevents doubles and notices files removed there.
+- If most notes vanish at once, they are not moved to `Deleted`: that looks like an accident.
+- Google requires the client secret from desktop apps (checked 2027-01-01), but forbids it in public source code. The release workflow adds it while building, from the repository's secrets.
+
 ## Features
 
 **v1**

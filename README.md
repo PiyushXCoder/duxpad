@@ -9,7 +9,7 @@ A rich text replacement for the DMS (Dux Modular Shell) notepad. It opens in the
 - **Everything in one note:** headings, checklists, tables, images, links, quotes, code, highlights and text color
 - **Quick to write:** type `/` for a menu, or Markdown like `# ` and `[] `
 - **Your files:** one `.md` file per note, saved by itself, with backups
-- **Private:** nothing is fetched from the web, and links never start programs
+- **Private:** notes stay on your computer unless you turn on backup to your own Google Drive. Nothing in a note is fetched from the web, and links never start programs
 - **At home in DMS:** follows your theme, in light and dark
 
 | Dark | Light | The `/` menu |
@@ -90,12 +90,27 @@ The "More" button has *Import from the old notepad* (it copies; the old notes ar
 
 Other commands: `dms ipc call duxpad open|close|toggle|expand|collapse|toggleExpand|newNote|openFile <absolute path>`.
 
+## Google Drive backup
+
+Optional, and off until you sign in: *More*, *Settings*, *Google Drive backup*. Duxpad can only see files it made in your Drive, never the rest. The [privacy policy](https://duxpad.piyushxcoder.in/privacy) has the details.
+
+- It is a one-way copy, not a sync: changes made in Drive don't come back by themselves.
+- Changed notes are sent about a minute after you stop typing, and at least every 10 minutes while you type. Each image is sent once.
+- Each computer has its own folder, `Duxpad/<computer name>`. Notes you delete move to `Deleted` in it; Duxpad never erases anything in Drive.
+- *Restore notes* brings back what is missing from any computer's backup. Nothing is overwritten: a note that differs comes back as a copy.
+- Files opened from elsewhere are not backed up, and the copies in Drive are not encrypted by Duxpad.
+
+The sign-in is kept in the system keyring (through `secret-tool`, from `libsecret`), or without one in a file only your user can read.
+
+Releases include Duxpad's Google client. Google doesn't allow it in public source code, so if you build Duxpad yourself (the AUR package does too), backup needs your own: create an OAuth client of type *Desktop app*, turn on the Google Drive API, and set `DUXPAD_GOOGLE_CLIENT_ID` and `DUXPAD_GOOGLE_CLIENT_SECRET` in the environment when building, or in the shell's environment.
+
 ## Files
 
 - `~/.local/share/duxpad/notes/*.md`: one file per note
 - `~/.local/share/duxpad/assets/`: images
 - `~/.local/share/duxpad/backup/`: each note as it was before its first edit since DMS started, plus `conflict-…` and `unsaved-…` copies of text that would otherwise be lost
 - `~/.local/state/duxpad/session.json`: tabs, titles, cursor positions
+- `~/.local/state/duxpad/drive.json`: what has been backed up to Google Drive
 
 Closed notes go to the trash. A `.md` file opened from elsewhere is only written after you edit it, but saving then puts the whole file in Duxpad's Markdown style. Other files are edited as plain text.
 

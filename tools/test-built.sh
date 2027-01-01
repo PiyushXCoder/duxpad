@@ -9,4 +9,5 @@ for r in /usr/lib/qt6/bin/qmltestrunner /usr/lib64/qt6/bin/qmltestrunner; do
 done
 "$build/tst_markdown"
 "$build/tst_editor"
+"$build/tst_drive"
 sh "$here/tests/store.sh" "$build/stage/tst_store.qml"

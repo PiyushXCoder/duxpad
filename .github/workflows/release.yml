@@ -46,7 +46,11 @@ jobs:
           git -C md4c fetch -q --depth 1 https://github.com/mity/md4c 7fc1815a5eeba2af7d6120a76202bf59f3b6e6e4 # v0.6.0
           git -C md4c checkout -q FETCH_HEAD
       - name: Build
+        env: # Duxpad's Google client, for Drive backup; Google doesn't allow it in public source code
+          DUXPAD_GOOGLE_CLIENT_ID: ${{ secrets.DUXPAD_GOOGLE_CLIENT_ID }}
+          DUXPAD_GOOGLE_CLIENT_SECRET: ${{ secrets.DUXPAD_GOOGLE_CLIENT_SECRET }}
         run: |
+          [ -n "$DUXPAD_GOOGLE_CLIENT_ID" ] && [ -n "$DUXPAD_GOOGLE_CLIENT_SECRET" ] || { echo "::error::The Google client is missing from the repository's secrets"; exit 1; }
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDUXPAD_MD4C_SOURCE="$PWD/md4c"
           cmake --build build
           strip --strip-unneeded build/stage/native/libduxpadnative.so
@@ -55,7 +59,7 @@ jobs:
           rm -rf store # the last release's copy
           tools/package.sh build/stage/native/libduxpadnative.so md4c store
           tar -cf store.tar store
-          tar -cf build.tar build/tst_markdown build/tst_editor build/stage
+          tar -cf build.tar build/tst_markdown build/tst_editor build/tst_drive build/stage
           sha256sum store/native/libduxpadnative.so
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -75,7 +79,7 @@ jobs:
           - image: debian:13
             setup: &apt >-
               apt-get update -qq && apt-get install -y -qq --no-install-recommends
-              libqt6quick6 libqt6test6 qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qttest
+              libqt6quick6 libqt6network6 libqt6test6 qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qttest
               qml6-module-qtquick-window qt6-declarative-dev-tools fonts-inter fonts-dejavu-core fonts-dejavu-mono
           - image: ubuntu:26.04
             setup: *apt

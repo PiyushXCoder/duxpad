@@ -25,6 +25,12 @@ PluginComponent {
         onFailed: message => ToastService.showError("Duxpad", message)
     }
 
+    DriveBackup {
+        store: notes
+        onTrouble: message => ToastService.showWarning("Duxpad", message)
+        onNotice: message => ToastService.showInfo("Duxpad", message)
+    }
+
     Variants {
         id: slideouts
         model: SettingsData.getFilteredScreens("notepad")

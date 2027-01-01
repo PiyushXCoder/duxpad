@@ -102,4 +102,22 @@ TestCase {
         write(s, "mine 3\n"); files.write(f, "theirs 3\n"); s.flush(); s.resolveConflict(true); verify(backups(s, "conflict").includes("theirs 3\n")); compare(files.read(f).text, "mine 3\n");
         s.autosave = false; write(s, "draft\n"); s.close(s.current); verify(backups(s, "unsaved").includes("draft\n")); s.reopen(); compare(s.open(s.currentTab.id).text, "draft\n"); verify(s.isDirty(s.currentTab.id)); compare(files.read(f).text, "mine 3\n"); s.destroy();
     }
+    SignalSpy { id: savedSpy; signalName: "saved" }
+    function test_90_adoptRestoredNotes() {
+        let s = make(); const count = s.tabs.length, here = s.current;
+        const a = s.notesDir + "/20200101T000000-1.md", b = s.notesDir + "/20200101T000000-2.md";
+        files.write(a, "# Hello there\n\ntext\n"); files.write(b, "x\n");
+        savedSpy.target = s; savedSpy.clear();
+        s.adopt([{ path: a, title: "", named: false }, { path: b, title: "Mine", named: true }]);
+        compare(s.tabs.length, count + 2); compare(s.current, here); verify(savedSpy.count > 0);
+        compare(s.tabs.slice(-2).map(t => [t.title, t.named, t.outside]), [["Hello there", false, false], ["Mine", true, false]]);
+        compare(s.open(s.tabs[count + 1].id).text, "x\n");
+        s.adopt([{ path: b, title: "Mine", named: true }]); compare(s.tabs.length, count + 2); // not twice
+        s = restart(s); compare(s.tabs.length, count + 2); compare(s.tabs[count + 1].title, "Mine");
+        s.close(count + 1); s.close(count); s.destroy();
+    }
+    function test_91_backupStarts() {
+        const s = make(), c = Qt.createComponent(Qt.resolvedUrl("core/DriveBackup.qml")); compare(c.errorString(), "");
+        const b = c.createObject(t, { store: s }); verify(b); b.destroy(); wait(20); s.destroy();
+    }
 }

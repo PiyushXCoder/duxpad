@@ -136,4 +136,10 @@ PluginSettings {
             onToggled: on => root.saveValue("autosave", on)
         }
     }
+
+    // Loaded apart, so that the settings above still open if the native part is missing or out of date.
+    Loader {
+        width: parent?.width ?? 0
+        source: "ui/DriveCard.qml"
+    }
 }

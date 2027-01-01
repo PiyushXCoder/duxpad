@@ -3,8 +3,9 @@ import QtQuick
 // Runs before the plugin loads: can this computer use the native part?
 QtObject {
     function check() {
-        const probe = Qt.createComponent(Qt.resolvedUrl("core/NoteStore.qml"), Component.PreferSynchronous);
-        if (probe.status !== Component.Error)
+        // The second needs the newest native part, which an updated but not restarted shell doesn't have.
+        const probe = ["core/NoteStore.qml", "core/DriveBackup.qml"].map(f => Qt.createComponent(Qt.resolvedUrl(f), Component.PreferSynchronous)).find(c => c.status === Component.Error);
+        if (!probe)
             return null;
         return {
             title: "Duxpad can't run on this system",
