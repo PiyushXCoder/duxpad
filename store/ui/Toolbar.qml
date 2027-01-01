@@ -7,6 +7,7 @@ Flow {
 
     required property var controller
     readonly property var s: controller.state
+    property bool full: true // false leaves out the formatting and insert buttons
     signal acted
     signal linkRequested
     signal imageRequested
@@ -24,12 +25,14 @@ Flow {
 
     component Format: ToolButton {
         required property string name
+        visible: bar.full
         on: !!bar.s[name]
         enabled: !bar.controller.plain
         onClicked: bar.run(() => bar.controller.toggleFormat(name))
     }
     component Kind: ToolButton {
         required property string kind
+        visible: bar.full
         enabled: !bar.controller.plain
         onClicked: bar.run(() => bar.controller.setBlock(on ? "text" : kind))
     }
@@ -44,6 +47,7 @@ Flow {
     Format { name: "mark"; iconName: "ink_highlighter"; tooltipText: "Highlight (Ctrl+Shift+H)" }
     ToolButton {
         id: colorButton
+        visible: bar.full
         iconName: "format_color_text"
         tooltipText: "Text color (Ctrl+Shift+C)"
         enabled: !bar.controller.plain
@@ -56,10 +60,10 @@ Flow {
     Kind { kind: "check"; iconName: "checklist"; tooltipText: "Checklist (Ctrl+Shift+9)"; on: bar.s.list === "check" }
     Kind { kind: "quote"; iconName: "format_quote"; tooltipText: "Quote"; on: !!bar.s.quote }
     Kind { kind: "code"; iconName: "code_blocks"; tooltipText: "Code block"; on: !!bar.s.codeBlock }
-    ToolButton { iconName: "horizontal_rule"; tooltipText: "Divider"; enabled: !bar.controller.plain; onClicked: bar.run(() => bar.controller.insertDivider()) }
-    ToolButton { iconName: "link"; tooltipText: "Link (Ctrl+K)"; enabled: !bar.controller.plain; on: !!bar.s.link; onClicked: bar.linkRequested() }
-    ToolButton { iconName: "image"; tooltipText: "Image"; enabled: !bar.controller.plain; onClicked: bar.imageRequested() }
-    ToolButton { id: tableButton; iconName: "table"; tooltipText: "Table"; enabled: !bar.controller.plain; on: !!bar.s.table; onClicked: bar.tableRequested(tableButton) }
+    ToolButton { visible: bar.full; iconName: "horizontal_rule"; tooltipText: "Divider"; enabled: !bar.controller.plain; onClicked: bar.run(() => bar.controller.insertDivider()) }
+    ToolButton { visible: bar.full; iconName: "link"; tooltipText: "Link (Ctrl+K)"; enabled: !bar.controller.plain; on: !!bar.s.link; onClicked: bar.linkRequested() }
+    ToolButton { visible: bar.full; iconName: "image"; tooltipText: "Image"; enabled: !bar.controller.plain; onClicked: bar.imageRequested() }
+    ToolButton { visible: bar.full; id: tableButton; iconName: "table"; tooltipText: "Table"; enabled: !bar.controller.plain; on: !!bar.s.table; onClicked: bar.tableRequested(tableButton) }
     ToolButton { iconName: "undo"; tooltipText: "Undo (Ctrl+Z)"; enabled: !!bar.s.canUndo; onClicked: bar.run(() => bar.controller.undo()) }
     ToolButton { iconName: "redo"; tooltipText: "Redo (Ctrl+Shift+Z)"; enabled: !!bar.s.canRedo; onClicked: bar.run(() => bar.controller.redo()) }
     ToolButton { iconName: "search"; tooltipText: "Find (Ctrl+F)"; onClicked: bar.findRequested() }

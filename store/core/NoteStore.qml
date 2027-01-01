@@ -26,6 +26,7 @@ QtObject {
     signal textReplaced(var id, var source)
     signal collect() // editors hand over text they have not reported yet
     signal failed(string message)
+    signal saved() // one of our own notes, or the list of them, changed on disk
 
     property var conflict: null      // { id, disk }
     property var lastClosed: null    // { tab, text, index }
@@ -240,6 +241,8 @@ QtObject {
         if (files.write(tab.path, text)) {
             live.saved = text;
             _failing = false;
+            if (!tab.outside)
+                saved();
         } else {
             if (!_failing)
                 failed("Could not save “" + tab.title + "”. Duxpad will keep trying.");
@@ -317,6 +320,7 @@ QtObject {
         else
             failed("Could not create a note");
         _writeSession();
+        saved();
         return tab;
     }
     function select(index) {
@@ -358,6 +362,7 @@ QtObject {
         const keep = next.findIndex(t => t.id === currentTab?.id);
         _set(next, keep >= 0 ? keep : index);
         _writeSession();
+        saved();
     }
     function reopen() {
         const c = lastClosed;
@@ -374,6 +379,7 @@ QtObject {
         next.splice(at, 0, c.tab);
         _set(next, at);
         _writeSession();
+        saved();
     }
     function move(from, to) {
         if (from === to || !tabs[from] || !tabs[to])
@@ -389,6 +395,7 @@ QtObject {
             return;
         if (!tab.outside) {
             _changeTab(index, name ? { title: name, named: true } : { named: false });
+            saved();
             return;
         }
         if (!name || name.includes("/"))
@@ -422,6 +429,28 @@ QtObject {
         _set(tabs.concat([_tab(path, true)]), tabs.length);
         _writeSession();
         return true;
+    }
+
+    // Shows notes that were just restored from a backup: [{ path, title, named }]
+    function adopt(notes) {
+        init();
+        const next = tabs.slice();
+        for (const n of notes) {
+            const first = files.read(n.path).text.split("\n").map(l => l.replace(/^[#>\s*-]+/, "").trim()).find(l => l) ?? "";
+            const title = n.title || first.slice(0, 60) || untitled, at = next.findIndex(t => t.path === n.path);
+            if (at < 0) {
+                next.push(Object.assign(_tab(n.path, false), { title: title, named: !!n.named }));
+                continue;
+            }
+            next[at] = Object.assign({}, next[at], { title: title, named: !!n.named });
+            if (!isDirty(next[at].id)) {
+                delete _live[next[at].id]; // read afresh
+                textReplaced(next[at].id, null);
+            }
+        }
+        _set(next, current);
+        _writeSession();
+        saved();
     }
 
     // ---- housekeeping
