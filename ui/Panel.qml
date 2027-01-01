@@ -23,7 +23,25 @@ FocusScope {
     readonly property var options: plugin?.pluginData ?? ({})
     readonly property var imageTypes: ["png", "jpg", "jpeg", "gif", "webp", "bmp"]
 
+    readonly property bool conflicted: shownId !== null && store.conflict?.id === shownId
+    // Re-read whenever the text or the caret changes.
+    readonly property string slashText: { void edit.length; void edit.cursorPosition; return edit.activeFocus ? edit.controller.slashQuery() : ""; }
+
     focus: true
+
+    // A part that is made the first time it is needed, then kept. Most are never opened, and together they
+    // would take longer to make, and more memory, than the rest of the panel.
+    component Later: QtObject {
+        required property Component source
+        required property Item home
+        property var item: null
+        function get() {
+            return item ?? (item = source.createObject(home));
+        }
+    }
+    onConflictedChanged: if (conflicted) conflictBanner.get()
+    onProblemChanged: if (problem) problemBanner.get()
+    onSlashTextChanged: if (slashText) slash.get()
 
     // ---- moving text between the editor and the store
 
@@ -45,7 +63,7 @@ FocusScope {
         if (shownId !== tab.id) {
             commit();
             closeCards();
-            find.close();
+            find.item?.close();
         }
         stale = false;
         const again = shownId === tab.id;
@@ -68,14 +86,20 @@ FocusScope {
             edit.forceActiveFocus();
     }
     function closeCards() {
-        linkCard.hide();
-        colors.visible = false;
-        sizes.visible = false;
+        linkCard.item?.hide();
+        if (colors.item)
+            colors.item.visible = false;
+        if (sizes.item)
+            sizes.item.visible = false;
     }
 
     Component.onCompleted: {
         store.init();
         show();
+        if (store.lastClosed)
+            closedNotice.get();
+        if (!shown)
+            trimTimer.start(); // made ahead of time
     }
     onShownChanged: {
         if (!shown) {
@@ -95,6 +119,10 @@ FocusScope {
         function onCurrentTabChanged() {
             if (panel.store.ready && panel.store.currentTab?.id !== panel.shownId)
                 panel.show();
+        }
+        function onLastClosedChanged() {
+            if (panel.store.lastClosed)
+                closedNotice.get();
         }
         function onCollect() {
             panel.commit();
@@ -130,8 +158,8 @@ FocusScope {
         interval: 250
         onTriggered: {
             panel.commit();
-            if (find.visible)
-                find.search(false);
+            if (find.item?.visible)
+                find.item.search(false);
         }
     }
 
@@ -148,8 +176,11 @@ FocusScope {
         const at = edit.positionToRectangle(edit.selectionStart), c = edit.controller;
         const link = edit.selectionStart === edit.selectionEnd ? c.linkAt(edit.cursorPosition) : ({});
         const spot = flick.mapFromItem(edit, at.x, at.y, 1, at.height);
-        colors.visible = sizes.visible = false;
-        linkCard.edit(Qt.rect(spot.x, spot.y, 1, spot.height), link.href ? link : {
+        if (colors.item)
+            colors.item.visible = false;
+        if (sizes.item)
+            sizes.item.visible = false;
+        linkCard.get().edit(Qt.rect(spot.x, spot.y, 1, spot.height), link.href ? link : {
             start: edit.selectionStart,
             end: edit.selectionEnd,
             href: "",
@@ -191,9 +222,11 @@ FocusScope {
         commit();
         store.flush(shownId);
     }
-    function besideButton(from) {
-        const p = card.mapFromItem(from, 0, 0);
-        return Qt.rect(p.x, p.y, from.width, from.height);
+    function toggleCard(popup, from) {
+        const was = popup.visible, p = card.mapFromItem(from, 0, 0);
+        closeCards();
+        popup.spot = Qt.rect(p.x, p.y, from.width, from.height);
+        popup.visible = !was;
     }
 
     LazyLoader {
@@ -256,53 +289,66 @@ FocusScope {
             onActed: panel.focusEditor()
             onLinkRequested: panel.editLink()
             onImageRequested: panel.pickImage()
-            onFindRequested: find.visible ? find.close() : find.open(edit.selectedText)
-            onColorRequested: from => { const was = colors.visible; panel.closeCards(); colors.spot = panel.besideButton(from); colors.visible = !was; }
+            onFindRequested: find.item?.visible ? find.item.close() : find.get().open(edit.selectedText)
+            onColorRequested: from => panel.toggleCard(colors.get(), from)
             onTableRequested: from => {
                 if (s.table) {
-                    tableMenu.openAt(from.mapToItem(panel, 0, 0).x - 120, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y);
+                    tableMenu.get().openAt(from.mapToItem(panel, 0, 0).x - 120, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y);
                     return;
                 }
-                const was = sizes.visible;
-                panel.closeCards();
-                sizes.spot = panel.besideButton(from);
-                sizes.visible = !was;
+                panel.toggleCard(sizes.get(), from);
             }
-            onMoreRequested: from => moreMenu.openAt(panel.width - moreMenu.width, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y)
+            onMoreRequested: from => {
+                const menu = moreMenu.get();
+                menu.openAt(panel.width - menu.width, from.mapToItem(panel, 0, from.height + Theme.spacingXS).y);
+            }
         }
-        FindBar {
+        // Empty until needed, and an empty column takes no room.
+        Column { id: findHome; width: parent.width }
+        Column { id: bannerHome; width: parent.width }
+        Later {
             id: find
-            width: parent.width
-            controller: edit.controller
-            onShown: (start, end) => { edit.select(start, end); panel.reveal(start); }
-            onClosed: panel.focusEditor()
+            home: findHome
+            source: FindBar {
+                width: parent.width
+                controller: edit.controller
+                onShown: (start, end) => { edit.select(start, end); panel.reveal(start); }
+                onClosed: panel.focusEditor()
+            }
         }
-        Banner {
-            width: parent.width
-            readonly property bool active: panel.store.conflict?.id === panel.shownId && panel.shownId !== null
-            message: active ? "This note changed on disk while you were editing it." : ""
-            primary: "Keep mine"
-            secondary: "Load the other version"
-            onPrimaryChosen: { panel.commit(); panel.store.resolveConflict(true); panel.focusEditor(); }
-            onSecondaryChosen: { panel.dirty = false; panel.store.resolveConflict(false); panel.show(); }
+        Later {
+            id: conflictBanner
+            home: bannerHome
+            source: Banner {
+                width: parent.width
+                message: panel.conflicted ? "This note changed on disk while you were editing it." : ""
+                primary: "Keep mine"
+                secondary: "Load the other version"
+                onPrimaryChosen: { panel.commit(); panel.store.resolveConflict(true); panel.focusEditor(); }
+                onSecondaryChosen: { panel.dirty = false; panel.store.resolveConflict(false); panel.show(); }
+            }
         }
-        Banner {
-            width: parent.width
-            readonly property var text: ({
-                    "missing": "This file no longer exists.",
-                    "binary": "This is not a text file.",
-                    "unreadable": "This file can't be read.",
-                    "notfile": "This is not a regular file.",
-                    "huge": "This file is too large to open here.",
-                    "heavy": "This file has paragraphs so long that showing them would freeze the panel.",
-                    "altered": "This file mixes line endings or has unusual characters. Editing it here will change those.",
-                    "large": "This file is large and may be slow to edit."
-                })
-            message: panel.problem ? text[panel.problem] ?? "This file can't be opened." : ""
-            primary: panel.problem === "large" || panel.problem === "altered" ? "Open anyway" : ""
-            secondary: "Close tab"
-            onPrimaryChosen: panel.show(true)
-            onSecondaryChosen: panel.store.close(panel.store.current)
+        Later {
+            id: problemBanner
+            home: bannerHome
+            source: Banner {
+                width: parent.width
+                readonly property var text: ({
+                        "missing": "This file no longer exists.",
+                        "binary": "This is not a text file.",
+                        "unreadable": "This file can't be read.",
+                        "notfile": "This is not a regular file.",
+                        "huge": "This file is too large to open here.",
+                        "heavy": "This file has paragraphs so long that showing them would freeze the panel.",
+                        "altered": "This file mixes line endings or has unusual characters. Editing it here will change those.",
+                        "large": "This file is large and may be slow to edit."
+                    })
+                message: panel.problem ? text[panel.problem] ?? "This file can't be opened." : ""
+                primary: panel.problem === "large" || panel.problem === "altered" ? "Open anyway" : ""
+                secondary: "Close tab"
+                onPrimaryChosen: panel.show(true)
+                onSecondaryChosen: panel.store.close(panel.store.current)
+            }
         }
     }
 
@@ -376,39 +422,40 @@ FocusScope {
                     commitTimer.restart();
                     if (!longestWait.running)
                         longestWait.start();
-                    if (!linkCard.editing)
-                        linkCard.hide();
+                    if (!linkCard.item?.editing)
+                        linkCard.item?.hide();
                 }
                 onCursorRectangleChanged: if (activeFocus) panel.reveal(cursorPosition)
                 onLinkRequested: panel.editLink()
                 onLinkOpened: href => panel.openLink(href)
-                onFindRequested: find.open(selectedText)
+                onFindRequested: find.get().open(selectedText)
                 onMenuRequested: (x, y) => {
                     const p = panel.mapFromItem(edit, x, y);
                     if (selectionStart === selectionEnd)
                         cursorPosition = positionAt(x, y);
-                    contextMenu.openAt(Math.min(p.x, panel.width - contextMenu.width), p.y);
+                    const menu = contextMenu.get();
+                    menu.openAt(Math.min(p.x, panel.width - menu.width), p.y);
                 }
                 onEscapePressed: {
-                    if (linkCard.visible || colors.visible || sizes.visible)
+                    if (linkCard.item?.visible || colors.item?.visible || sizes.item?.visible)
                         panel.closeCards();
-                    else if (find.visible)
-                        find.close();
+                    else if (find.item?.visible)
+                        find.item.close();
                     else
                         panel.slideout?.hide();
                 }
                 onKeyOffered: event => {
-                    colors.handleKey(event);
+                    colors.item?.handleKey(event);
                     if (!event.accepted)
-                        slash.handleKey(event);
+                        slash.item?.handleKey(event);
                     if (event.accepted || !(event.modifiers & Qt.ControlModifier))
                         return;
                     const count = panel.store.tabs.length, shift = event.modifiers & Qt.ShiftModifier;
                     if (shift && event.key === Qt.Key_C && !controller.plain) {
                         panel.closeCards();
-                        const r = cursorRectangle;
-                        colors.spot = Qt.rect(r.x, r.y - flick.contentY, 1, r.height);
-                        colors.visible = true;
+                        const r = cursorRectangle, popup = colors.get();
+                        popup.spot = Qt.rect(r.x, r.y - flick.contentY, 1, r.height);
+                        popup.visible = true;
                     } else if (event.key === Qt.Key_Backtab || shift && event.key === Qt.Key_Tab)
                         tabs.switched((panel.store.current + count - 1) % count);
                     else if (shift)
@@ -455,11 +502,11 @@ FocusScope {
             id: hoverTimer
             interval: 450
             onTriggered: {
-                if (linkCard.editing)
+                if (linkCard.item?.editing)
                     return;
                 if (!edit.hoveredLink) {
-                    if (!linkCard.hovered)
-                        linkCard.hide();
+                    if (!linkCard.item?.hovered)
+                        linkCard.item?.hide();
                     return;
                 }
                 const at = edit.positionAt(pointer.point.position.x, pointer.point.position.y);
@@ -467,120 +514,134 @@ FocusScope {
                 if (!link.href)
                     return;
                 const r = edit.positionToRectangle(link.start), p = card.mapFromItem(edit, r.x, r.y);
-                linkCard.show(Qt.rect(p.x, p.y, 1, r.height), link);
+                linkCard.get().show(Qt.rect(p.x, p.y, 1, r.height), link);
             }
         }
 
-        LinkCard {
+        Later {
             id: linkCard
-            onHoveredChanged: if (!hovered) hoverTimer.restart()
-            onOpenRequested: href => panel.openLink(href)
-            onApplied: (start, end, href, text) => edit.controller.setLink(start, end, href, text)
-            onRemoved: position => { edit.controller.removeLink(position); panel.focusEditor(); }
-            onClosed: panel.focusEditor()
+            home: card
+            source: LinkCard {
+                // "edit" alone would be this card's own function.
+                onHoveredChanged: if (!hovered) hoverTimer.restart()
+                onOpenRequested: href => panel.openLink(href)
+                onApplied: (start, end, href, text) => panel.editor.controller.setLink(start, end, href, text)
+                onRemoved: position => { panel.editor.controller.removeLink(position); panel.focusEditor(); }
+                onClosed: panel.focusEditor()
+            }
         }
 
-        SlashMenu {
+        Later {
             id: slash
-            // Re-read whenever the text or the caret changes.
-            query: { void edit.length; void edit.cursorPosition; return edit.activeFocus ? edit.controller.slashQuery() : ""; }
-            spot: { const r = edit.cursorRectangle; return Qt.rect(r.x, r.y - flick.contentY, 1, r.height); }
-            onChosen: action => panel.insert(action)
+            home: card
+            source: SlashMenu {
+                query: panel.slashText
+                spot: { const r = edit.cursorRectangle; return Qt.rect(r.x, r.y - flick.contentY, 1, r.height); }
+                onChosen: action => panel.insert(action)
+            }
         }
 
-        Card {
+        Later {
             id: colors
-            property int index: 0
-            readonly property var values: ["", "#e5484d", "#f76b15", "#d6a100", "#30a46c", "#0090ff", "#8e4ec6", "#e93d82", "#8d8d8d"]
-            visible: false
-            onVisibleChanged: index = 0
-            function pick(value) {
-                edit.controller.setColor(value);
-                visible = false;
-                panel.focusEditor();
-            }
-            function handleKey(event) {
-                if (!visible)
-                    return;
-                if (event.key === Qt.Key_Right || event.key === Qt.Key_Left)
-                    index = (index + (event.key === Qt.Key_Right ? 1 : values.length - 1)) % values.length;
-                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                    pick(values[index]);
-                else
-                    return;
-                event.accepted = true;
-            }
-            width: swatches.width + Theme.spacingS * 2
-            height: swatches.height + Theme.spacingS * 2
-            Row {
-                id: swatches
-                x: Theme.spacingS
-                y: Theme.spacingS
-                spacing: Theme.spacingXS
-                Repeater {
-                    model: colors.values
-                    delegate: Rectangle {
-                        required property string modelData
-                        required property int index
-                        width: Theme.iconSize
-                        height: width
-                        radius: Theme.cornerRadiusFull
-                        color: modelData || "transparent"
-                        border.width: index === colors.index ? Theme.outlineWidthFocused : modelData ? 0 : Theme.outlineWidth
-                        border.color: index === colors.index ? Theme.surfaceText : Theme.outline
-                        DIcon { visible: !modelData; anchors.centerIn: parent; name: "format_color_reset"; size: Theme.iconSizeSmall; color: Theme.surfaceText }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: colors.pick(modelData)
+            home: card
+            source: Card {
+                id: swatchCard
+                property int index: 0
+                readonly property var values: ["", "#e5484d", "#f76b15", "#d6a100", "#30a46c", "#0090ff", "#8e4ec6", "#e93d82", "#8d8d8d"]
+                visible: false
+                onVisibleChanged: index = 0
+                function pick(value) {
+                    edit.controller.setColor(value);
+                    visible = false;
+                    panel.focusEditor();
+                }
+                function handleKey(event) {
+                    if (!visible)
+                        return;
+                    if (event.key === Qt.Key_Right || event.key === Qt.Key_Left)
+                        index = (index + (event.key === Qt.Key_Right ? 1 : values.length - 1)) % values.length;
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                        pick(values[index]);
+                    else
+                        return;
+                    event.accepted = true;
+                }
+                width: swatches.width + Theme.spacingS * 2
+                height: swatches.height + Theme.spacingS * 2
+                Row {
+                    id: swatches
+                    x: Theme.spacingS
+                    y: Theme.spacingS
+                    spacing: Theme.spacingXS
+                    Repeater {
+                        model: swatchCard.values
+                        delegate: Rectangle {
+                            required property string modelData
+                            required property int index
+                            width: Theme.iconSize
+                            height: width
+                            radius: Theme.cornerRadiusFull
+                            color: modelData || "transparent"
+                            border.width: index === swatchCard.index ? Theme.outlineWidthFocused : modelData ? 0 : Theme.outlineWidth
+                            border.color: index === swatchCard.index ? Theme.surfaceText : Theme.outline
+                            DIcon { visible: !modelData; anchors.centerIn: parent; name: "format_color_reset"; size: Theme.iconSizeSmall; color: Theme.surfaceText }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: swatchCard.pick(modelData)
+                            }
                         }
                     }
                 }
             }
         }
 
-        Card {
+        Later {
             id: sizes
-            property int rows: 0
-            property int columns: 0
-            visible: false
-            width: grid.width + Theme.spacingS * 2
-            height: grid.height + label.height + Theme.spacingS * 3
-            Grid {
-                id: grid
-                x: Theme.spacingS
-                y: Theme.spacingS
-                columns: 8
-                spacing: Theme.spacingXXS
-                Repeater {
-                    model: 64
-                    delegate: Rectangle {
-                        required property int index
-                        readonly property int row: Math.floor(index / 8) + 1
-                        readonly property int column: index % 8 + 1
-                        readonly property bool on: row <= sizes.rows && column <= sizes.columns
-                        width: Theme.iconSizeMedium
-                        height: width
-                        radius: Theme.cornerRadiusXXS
-                        color: on ? Theme.primary : "transparent"
-                        border.width: Theme.outlineWidth
-                        border.color: on ? Theme.primary : Theme.outline
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onEntered: { sizes.rows = row; sizes.columns = column; }
-                            onClicked: { edit.controller.insertTable(row, column); sizes.visible = false; panel.focusEditor(); }
+            home: card
+            source: Card {
+                id: sizeCard
+                property int rows: 0
+                property int columns: 0
+                visible: false
+                width: grid.width + Theme.spacingS * 2
+                height: grid.height + label.height + Theme.spacingS * 3
+                Grid {
+                    id: grid
+                    x: Theme.spacingS
+                    y: Theme.spacingS
+                    columns: 8
+                    spacing: Theme.spacingXXS
+                    Repeater {
+                        model: 64
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property int row: Math.floor(index / 8) + 1
+                            readonly property int column: index % 8 + 1
+                            readonly property bool on: row <= sizeCard.rows && column <= sizeCard.columns
+                            width: Theme.iconSizeMedium
+                            height: width
+                            radius: Theme.cornerRadiusXXS
+                            color: on ? Theme.primary : "transparent"
+                            border.width: Theme.outlineWidth
+                            border.color: on ? Theme.primary : Theme.outline
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onEntered: { sizeCard.rows = row; sizeCard.columns = column; }
+                                onClicked: { edit.controller.insertTable(row, column); sizeCard.visible = false; panel.focusEditor(); }
+                            }
                         }
                     }
                 }
-            }
-            StyledText {
-                id: label
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: grid.y + grid.height + Theme.spacingS
-                text: sizes.columns ? sizes.columns + " × " + sizes.rows : "Table size"
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceVariantText
+                StyledText {
+                    id: label
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: grid.y + grid.height + Theme.spacingS
+                    text: sizeCard.columns ? sizeCard.columns + " × " + sizeCard.rows : "Table size"
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceVariantText
+                }
             }
         }
     }
@@ -602,40 +663,44 @@ FocusScope {
     }
 
     // One-line notice after closing a tab.
-    Rectangle {
-        readonly property var gone: panel.store.lastClosed
-        visible: !!gone
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width, notice.width + Theme.spacingM * 2)
-        height: Theme.buttonHeightS
-        z: 60
-        radius: Theme.cornerRadius
-        color: Theme.surfaceContainerHigh
-        border.width: Theme.outlineWidth
-        border.color: Theme.outlineStrong
-        Row {
-            id: notice
-            anchors.centerIn: parent
-            spacing: Theme.spacingS
-            StyledText {
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, 220)
-                text: "Closed “" + (panel.store.lastClosed?.tab.title ?? "") + "”"
-                textFormat: Text.PlainText
-                elide: Text.ElideMiddle
-                maximumLineCount: 1
-                wrapMode: Text.NoWrap
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceText
+    Later {
+        id: closedNotice
+        home: panel
+        source: Rectangle {
+            readonly property var gone: panel.store.lastClosed
+            visible: !!gone
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width, notice.width + Theme.spacingM * 2)
+            height: Theme.buttonHeightS
+            z: 60
+            radius: Theme.cornerRadius
+            color: Theme.surfaceContainerHigh
+            border.width: Theme.outlineWidth
+            border.color: Theme.outlineStrong
+            Row {
+                id: notice
+                anchors.centerIn: parent
+                spacing: Theme.spacingS
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, 220)
+                    text: "Closed “" + (panel.store.lastClosed?.tab.title ?? "") + "”"
+                    textFormat: Text.PlainText
+                    elide: Text.ElideMiddle
+                    maximumLineCount: 1
+                    wrapMode: Text.NoWrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceText
+                }
+                DButton { text: "Undo"; variant: "text"; buttonHeight: Theme.buttonHeightXS; focusPolicy: Qt.NoFocus; onClicked: panel.store.reopen() }
+                ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "close"; onClicked: panel.store.lastClosed = null }
             }
-            DButton { text: "Undo"; variant: "text"; buttonHeight: Theme.buttonHeightXS; focusPolicy: Qt.NoFocus; onClicked: panel.store.reopen() }
-            ToolButton { anchors.verticalCenter: parent.verticalCenter; iconName: "close"; onClicked: panel.store.lastClosed = null }
-        }
-        Timer {
-            running: parent.visible
-            interval: 8000
-            onTriggered: panel.store.lastClosed = null
+            Timer {
+                running: parent.visible
+                interval: 8000
+                onTriggered: panel.store.lastClosed = null
+            }
         }
     }
 
@@ -655,60 +720,72 @@ FocusScope {
         run: () => edit.controller.tableAction(act)
     }
 
-    DMenu {
+    Later {
         id: tableMenu
-        parent: panel
-        onClosed: panel.focusEditor()
-        TableAct { owner: tableMenu; act: "rowAbove"; text: "Insert row above"; iconName: "add_row_above" }
-        TableAct { owner: tableMenu; act: "rowBelow"; text: "Insert row below"; iconName: "add_row_below" }
-        TableAct { owner: tableMenu; act: "columnLeft"; text: "Insert column left"; iconName: "add_column_left" }
-        TableAct { owner: tableMenu; act: "columnRight"; text: "Insert column right"; iconName: "add_column_right" }
-        TableAct { owner: tableMenu; act: "left"; text: "Align column left"; iconName: "format_align_left" }
-        TableAct { owner: tableMenu; act: "center"; text: "Align column center"; iconName: "format_align_center" }
-        TableAct { owner: tableMenu; act: "right"; text: "Align column right"; iconName: "format_align_right" }
-        TableAct { owner: tableMenu; act: "removeRow"; text: "Delete row"; iconName: "delete" }
-        TableAct { owner: tableMenu; act: "removeColumn"; text: "Delete column"; iconName: "delete" }
-        TableAct { owner: tableMenu; act: "remove"; text: "Delete table"; iconName: "delete"; danger: true }
-    }
-    DMenu {
-        id: contextMenu
-        parent: panel
-        readonly property bool selected: edit.selectionStart !== edit.selectionEnd
-        onClosed: panel.focusEditor()
-        Act { owner: contextMenu; text: "Cut"; iconName: "content_cut"; shortcutText: "Ctrl+X"; enabled: contextMenu.selected; run: () => edit.controller.copy(true) }
-        Act { owner: contextMenu; text: "Copy"; iconName: "content_copy"; shortcutText: "Ctrl+C"; enabled: contextMenu.selected; run: () => edit.controller.copy(false) }
-        Act { owner: contextMenu; text: "Paste"; iconName: "content_paste"; shortcutText: "Ctrl+V"; run: () => edit.controller.paste(false) }
-        Act { owner: contextMenu; text: "Paste as plain text"; iconName: "content_paste_go"; shortcutText: "Ctrl+Shift+V"; run: () => edit.controller.paste(true) }
-        Act { owner: contextMenu; text: "Clear formatting"; iconName: "format_clear"; visible: !edit.controller.plain; enabled: contextMenu.selected; run: () => edit.controller.clearFormat() }
-        Act { owner: contextMenu; text: "Table…"; iconName: "table"; visible: !!edit.controller.state.table; run: () => tableMenu.openAt(contextMenu.x, contextMenu.y) }
-        Act { owner: contextMenu; text: "Original image size"; iconName: "aspect_ratio"; visible: edit.selectedImage >= 0; run: () => edit.controller.setImageWidth(edit.selectedImage, 0) }
-        Act { owner: contextMenu; text: "Select all"; iconName: "select_all"; shortcutText: "Ctrl+A"; run: () => edit.selectAll() }
-    }
-    DMenu {
-        id: moreMenu
-        parent: panel
-        onClosed: panel.focusEditor()
-        Act { owner: moreMenu; text: "Open file…"; iconName: "folder_open"; shortcutText: "Ctrl+O"; run: () => panel.browse("open") }
-        Act { owner: moreMenu; text: "Save a copy…"; iconName: "save_as"; run: () => panel.browse("copy") }
-        Act { owner: moreMenu; text: "Settings…"; iconName: "settings"; run: () => PopoutService.openSettingsWithTab("plugin:duxpad") }
-        Act {
-            owner: moreMenu
-            text: "Import from the old notepad"
-            iconName: "download"
-            run: () => {
-                panel.commit();
-                const n = panel.store.importNotepad();
-                ToastService.showInfo("Duxpad", n ? "Imported " + n + (n === 1 ? " note" : " notes") : "Nothing new to import");
-            }
+        home: panel
+        source: DMenu {
+            id: tableRows
+            parent: panel
+            onClosed: panel.focusEditor()
+            TableAct { owner: tableRows; act: "rowAbove"; text: "Insert row above"; iconName: "add_row_above" }
+            TableAct { owner: tableRows; act: "rowBelow"; text: "Insert row below"; iconName: "add_row_below" }
+            TableAct { owner: tableRows; act: "columnLeft"; text: "Insert column left"; iconName: "add_column_left" }
+            TableAct { owner: tableRows; act: "columnRight"; text: "Insert column right"; iconName: "add_column_right" }
+            TableAct { owner: tableRows; act: "left"; text: "Align column left"; iconName: "format_align_left" }
+            TableAct { owner: tableRows; act: "center"; text: "Align column center"; iconName: "format_align_center" }
+            TableAct { owner: tableRows; act: "right"; text: "Align column right"; iconName: "format_align_right" }
+            TableAct { owner: tableRows; act: "removeRow"; text: "Delete row"; iconName: "delete" }
+            TableAct { owner: tableRows; act: "removeColumn"; text: "Delete column"; iconName: "delete" }
+            TableAct { owner: tableRows; act: "remove"; text: "Delete table"; iconName: "delete"; danger: true }
         }
-        Act {
-            owner: moreMenu
-            text: "Remove unused images"
-            iconName: "cleaning_services"
-            run: () => {
-                panel.commit();
-                const n = panel.store.cleanImages();
-                ToastService.showInfo("Duxpad", n ? "Moved " + n + (n === 1 ? " image" : " images") + " to the trash" : "No unused images");
+    }
+    Later {
+        id: contextMenu
+        home: panel
+        source: DMenu {
+            id: contextRows
+            parent: panel
+            readonly property bool selected: edit.selectionStart !== edit.selectionEnd
+            onClosed: panel.focusEditor()
+            Act { owner: contextRows; text: "Cut"; iconName: "content_cut"; shortcutText: "Ctrl+X"; enabled: contextRows.selected; run: () => edit.controller.copy(true) }
+            Act { owner: contextRows; text: "Copy"; iconName: "content_copy"; shortcutText: "Ctrl+C"; enabled: contextRows.selected; run: () => edit.controller.copy(false) }
+            Act { owner: contextRows; text: "Paste"; iconName: "content_paste"; shortcutText: "Ctrl+V"; run: () => edit.controller.paste(false) }
+            Act { owner: contextRows; text: "Paste as plain text"; iconName: "content_paste_go"; shortcutText: "Ctrl+Shift+V"; run: () => edit.controller.paste(true) }
+            Act { owner: contextRows; text: "Clear formatting"; iconName: "format_clear"; visible: !edit.controller.plain; enabled: contextRows.selected; run: () => edit.controller.clearFormat() }
+            Act { owner: contextRows; text: "Table…"; iconName: "table"; visible: !!edit.controller.state.table; run: () => tableMenu.get().openAt(contextRows.x, contextRows.y) }
+            Act { owner: contextRows; text: "Original image size"; iconName: "aspect_ratio"; visible: edit.selectedImage >= 0; run: () => edit.controller.setImageWidth(edit.selectedImage, 0) }
+            Act { owner: contextRows; text: "Select all"; iconName: "select_all"; shortcutText: "Ctrl+A"; run: () => edit.selectAll() }
+        }
+    }
+    Later {
+        id: moreMenu
+        home: panel
+        source: DMenu {
+            id: moreRows
+            parent: panel
+            onClosed: panel.focusEditor()
+            Act { owner: moreRows; text: "Open file…"; iconName: "folder_open"; shortcutText: "Ctrl+O"; run: () => panel.browse("open") }
+            Act { owner: moreRows; text: "Save a copy…"; iconName: "save_as"; run: () => panel.browse("copy") }
+            Act { owner: moreRows; text: "Settings…"; iconName: "settings"; run: () => PopoutService.openSettingsWithTab("plugin:duxpad") }
+            Act {
+                owner: moreRows
+                text: "Import from the old notepad"
+                iconName: "download"
+                run: () => {
+                    panel.commit();
+                    const n = panel.store.importNotepad();
+                    ToastService.showInfo("Duxpad", n ? "Imported " + n + (n === 1 ? " note" : " notes") : "Nothing new to import");
+                }
+            }
+            Act {
+                owner: moreRows
+                text: "Remove unused images"
+                iconName: "cleaning_services"
+                run: () => {
+                    panel.commit();
+                    const n = panel.store.cleanImages();
+                    ToastService.showInfo("Duxpad", n ? "Moved " + n + (n === 1 ? " image" : " images") + " to the trash" : "No unused images");
+                }
             }
         }
     }

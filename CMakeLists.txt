@@ -31,7 +31,7 @@ endif()
 
 add_library(duxcore STATIC src/model.h src/mdread.cpp src/mdwrite.cpp
   src/docio.h src/docio.cpp src/styler.h src/styler.cpp src/controller.h src/controller.cpp src/files.h src/files.cpp src/safety.h src/safety.cpp)
-target_link_libraries(duxcore PUBLIC Qt6::Quick md4c)
+target_link_libraries(duxcore PUBLIC Qt6::Quick md4c ${CMAKE_DL_LIBS})
 
 add_library(duxpadnative MODULE src/plugin.cpp src/remote.qrc)
 set_target_properties(duxpadnative PROPERTIES AUTORCC ON)

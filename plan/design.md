@@ -18,7 +18,7 @@ For development, symlink the folder into `~/.config/DankMaterialShell/plugins/`.
 
 **IPC:** `toggle`, `open`, `close`, `expand`, `collapse`, `toggleExpand`, `openFile <path>`, matching the current notepad, plus `newNote`. The shortcut becomes `dms ipc call duxpad toggle`.
 
-**Panel:** `DSlideout` with the notepad's settings (480 px, expanding to 960) and its own `layerNamespace`. Side, gap and transparency follow the notepad's settings unless set on Duxpad's own settings page. All DMS-specific imports stay in the daemon and a thin wrapper, so a DMS update breaks as little as possible.
+**Panel:** `DSlideout` with the notepad's settings (480 px, expanding to 960) and its own `layerNamespace`. Side, gap and transparency follow the notepad's settings unless set on Duxpad's own settings page. The daemon makes the focused screen's panel a few seconds after the shell starts, so the first opening does not wait. Menus, cards, banners and the find bar are made on first use (`Later` in `Panel.qml`); keep it that way, because together they cost more than the rest of the panel. All DMS-specific imports stay in the daemon and a thin wrapper, so a DMS update breaks as little as possible.
 
 ## C++ module
 

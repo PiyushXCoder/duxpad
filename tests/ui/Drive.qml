@@ -38,7 +38,7 @@ TestCase {
 
     function all() {
         const only = Quickshell.env("ONLY");
-        for (const name of only ? only.split(",") : ["formats", "checkbox", "slash", "links", "tables", "images", "find", "tabs", "sync", "outside", "settings", "appearance", "steady", "theme", "keys"]) {
+        for (const name of only ? only.split(",") : ["formats", "checkbox", "slash", "links", "tables", "images", "find", "tabs", "sync", "outside", "settings", "appearance", "steady", "theme", "keys", "prepared"]) {
             try { t["go_" + name](); } catch (e) { bad++; console.log("BAD", name, e, e.stack); }
             console.log("RAN", name);
         }
@@ -140,6 +140,20 @@ TestCase {
         row("Expanded width").sliderValueChanged(1100); eq(service.saved.expandedWidth, 1100, "expanded width"); row("Formatting buttons").toggled(false); eq(service.saved.formatButtons, false, "buttons saved"); eq(row("Formatting buttons").checked, false, "buttons shown");
         t.wait(400); shot("settings-changed"); p.destroy(); page.children[1].visible = true; t.wait(50);
     }
+    // A panel made before it is first opened, as the daemon does after the shell starts.
+    function go_prepared() {
+        notes.newNote("early\n\n" + "line\n\n".repeat(120) + "end\n"); t.wait(60); const id = notes.currentTab.id;
+        const c = Qt.createComponent("duxpad/ui/Panel.qml"); if (c.status !== Component.Ready) { ok(false, c.errorString()); return; }
+        other.slideout.isVisible = false; slide.isVisible = false;
+        const s = late.createObject(t), p = c.createObject(page, { width: 448, height: 700, z: 90, slideout: s, store: notes, plugin: options }); t.wait(80);
+        eq(p.editor.save(), notes.open(id).text, "loaded while hidden"); ok(!all_(p, c => c.iconName === "content_cut").length, "menus not made yet");
+        const f = notes.currentTab.path; notes.files.write(f, "changed before opening\n"); t.wait(500);
+        s.isVisible = true; t.wait(60); eq(p.editor.save(), "changed before opening\n", "first opening shows the newest text"); ok(p.editor.activeFocus, "first opening takes the keyboard");
+        p.editor.cursorPosition = 0; type("/"); t.wait(50); ok(all_(p, c => c.modelData?.action === "h1").length > 0, "slash menu on first use"); key(Qt.Key_Escape); key(Qt.Key_Backspace);
+        type("q"); t.wait(400); notes.flush(); eq(notes.files.read(f).text, "qchanged before opening\n", "typing is saved");
+        p.destroy(); s.destroy(); slide.isVisible = true; other.slideout.isVisible = true; t.wait(60); ed.forceActiveFocus();
+    }
+    Component { id: late; QtObject { property bool isVisible: false; property bool suppressOverlayLayer; property bool hoverDismissSuspended; signal revealed; function hide() { isVisible = false; } } }
     function go_steady() {
         fresh(); for (let i = 0; i < 70; i++) { t.keyClick("a"); t.wait(50); } const kept = notes.files.read(notes.currentTab.path).text.trim().length; ok(kept > 10, "saved during nonstop typing: " + kept);
     }
@@ -152,5 +166,6 @@ TestCase {
         for (const [k, m, want] of [[Qt.Key_B, C, "**w**"], [Qt.Key_I, C, "*w*"], [Qt.Key_U, C, "<u>w</u>"], [Qt.Key_E, C, "`w`"], [Qt.Key_S, CS, "~~w~~"], [Qt.Key_H, CS, "<mark>w</mark>"], [Qt.Key_1, C, "# w"], [Qt.Key_2, C, "## w"], [Qt.Key_3, C, "### w"], [Qt.Key_7, CS, "1. w"], [Qt.Key_8, CS, "- w"], [Qt.Key_9, CS, "- [ ] w"]]) { fresh("w"); ed.selectAll(); key(k, m); eq(md(), want, "shortcut"); key(Qt.Key_Z, C); eq(md(), "w", "shortcut undone"); }
         fresh("w"); ed.selectAll(); key(Qt.Key_C, CS); key(Qt.Key_Right); key(Qt.Key_Return); eq(md(), '<span style="color:#e5484d">w</span>', "color by keyboard"); ok(ed.activeFocus, "focus after color");
         fresh("abc def"); t.mouseClick(ed, 10, 8, Qt.RightButton); t.wait(250); shot("context"); const r = menuRow("Select all"); if (r) click(r); t.wait(250); eq(ed.selectedText, "abc def", "select all from menu");
+        fresh("a b"); press("Text color"); press("Table"); ok(all_(panel, c => c.text === "Table size").length === 1 && !all_(panel, c => c.modelData === "#30a46c").length, "one card at a time"); press("Table"); ok(!all_(panel, c => c.text === "Table size").length, "table button closes its card");
     }
 }

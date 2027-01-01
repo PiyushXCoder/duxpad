@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QTimer>
+#include <dlfcn.h>
 
 Files::Files(QObject *parent) : QObject(parent)
 {
@@ -80,6 +81,12 @@ double Files::size(const QString &path) const { return QFileInfo::exists(path) ?
 bool Files::mkpath(const QString &path) const { return QDir().mkpath(path); }
 void Files::giveBackMemory() const
 {
+    // Some builds of the shell replace the C library's allocator with jemalloc, which malloc_trim does not reach.
+    using Control = int (*)(const char *, void *, size_t *, void *, size_t);
+    if (const auto control = reinterpret_cast<Control>(dlsym(RTLD_DEFAULT, "mallctl"))) {
+        control("arena.4096.purge", nullptr, nullptr, nullptr, 0); // 4096 means every arena
+        return;
+    }
 #ifdef __GLIBC__
     malloc_trim(0);
 #endif

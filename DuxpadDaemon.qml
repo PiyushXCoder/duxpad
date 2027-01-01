@@ -57,6 +57,18 @@ PluginComponent {
         }
     }
 
+    // Makes the panel once the shell has settled, so that even the first opening has nothing to wait for.
+    // Other screens make theirs when first opened.
+    Timer {
+        running: true
+        interval: 4000
+        onTriggered: {
+            const p = root.panel();
+            if (p)
+                p.contentRequested = true;
+        }
+    }
+
     // The panel on the focused screen, else one that is open, else the first.
     function panel() {
         const all = slideouts.instances, name = CompositorService.getFocusedScreenName();
